@@ -63,6 +63,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
 .chip{flex:none;border-radius:999px;padding:7px 13px;min-height:38px;font-size:14px;background:var(--card)}
 .chip.on{background:var(--top);color:#fff;border-color:var(--top)}
+.okmsg{color:var(--pos);font-weight:600;font-size:14px;margin:6px 0}.warnmsg{color:var(--neg);font-weight:600;font-size:14px;margin:6px 0}
 .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--fld);border:1px solid var(--line)}
 .tag.S{color:var(--pos)}.tag.P{color:var(--acc2)}.tag.R{color:var(--pos)}.tag.Y{color:var(--neg)}
 .list .it{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -294,7 +295,8 @@ VIEWS.book=()=>{const vs=allV();const months=[...new Set(vs.map(v=>v.d.slice(0,7
 VIEWS.add=()=>{if(!F)F=newF('S');const f=F,t=f.t;let x='<h1>'+(f.id?'Edit ':'New ')+VT[t][0].toLowerCase()+' <span class="ml">'+VT[t][1]+'</span></h1>';
   if(!f.id)x+='<div class="chips">'+Object.entries(VT).map(([k,v])=>'<button class="chip'+(k===t?' on':'')+'" data-act="setT" data-t="'+k+'">'+v[0]+'</button>').join('')+'</div>';
   x+='<div class="card"><div class="row"><div><label for="f_d">Date</label><input type="date" id="f_d" data-f="d" value="'+h(f.d)+'"></div><div><label for="f_no">'+(t==='S'||t==='P'?'Invoice no.':'Voucher no.')+'</label><input id="f_no" data-f="no" value="'+h(f.no)+'" placeholder="Auto"></div></div>';
-  if(t==='S'||t==='P'){x+='<label for="f_p">'+(t==='S'?'Customer (party or Cash)':'Supplier (party or Cash)')+'</label><input id="f_p" data-f="p" list="dl-all" value="'+h(f.p)+'" autocomplete="off" placeholder="Type to search or add new">'+
+  if(t==='P'&&!f.id)x+=billCard(f);
+  if(t==='S'||t==='P'){x+='<label for="f_p">'+(t==='S'?'Customer (party or Cash)':'Supplier (party or Cash)')+'</label><input id="f_p" data-f="p" list="dl-all" value="'+h(f.p)+'" autocomplete="off" placeholder="Type to search or add new">'+(t==='P'&&f.pgst?'<p class="note">Supplier GSTIN from the bill: <b>'+h(f.pgst)+'</b>'+(byGst(f.pgst)?'':' (saved on the new ledger)')+'</p>':'')+
     '<label class="chk"><input type="checkbox" id="f_inter" data-f="inter"'+(f.inter?' checked':'')+'> Other state (IGST)</label>'+
     '<h3>Items by tax rate</h3>'+f.items.map((it,i)=>'<div class="irow"><div><label for="i_l'+i+'">'+(t==='S'?'Sales ledger':'Purchase / expense ledger')+'</label><input id="i_l'+i+'" data-i="'+i+'" data-k="l" list="'+(t==='S'?'dl-sales':'dl-purch')+'" value="'+h(it.l)+'" autocomplete="off"></div><div><label for="i_tx'+i+'">Taxable ₹</label><input id="i_tx'+i+'" data-i="'+i+'" data-k="tx" inputmode="decimal" value="'+h(it.tx)+'"></div><div><label for="i_r'+i+'">GST %</label><select id="i_r'+i+'" data-i="'+i+'" data-k="r">'+RATES.map(r=>'<option value="'+r+'"'+(+it.r===r?' selected':'')+'>'+r+'%</option>').join('')+'</select></div><button class="x" data-act="delItem" data-i="'+i+'" aria-label="Remove row"'+(f.items.length<2?' disabled':'')+'>×</button></div>').join('')+
     '<button class="sm" data-act="addItem">+ Another rate</button><label class="chk"><input type="checkbox" id="f_rnd" data-f="rnd"'+(f.rnd?' checked':'')+'> Round off total to rupee</label><div class="totbox" id="tot">'+totHTML()+'</div>'}
@@ -320,7 +322,7 @@ function saveF(again){const f=F,t=f.t,need=[];const idOf=(name,g)=>{const L=byNa
   if(!v.no)v.no=nextNo(t);saveVouchers([v]);toast(VT[t][0]+' saved');if(t!=='J'&&t!=='C')rememberB(f);
   if(again){const keep={d:f.d,b:f.b};F=newF(t);F.d=keep.d;if(keep.b)F.b=keep.b;renderView();$('#f_p')?.focus()}else{F=null;go('book')}}
 function rememberB(f){if(f.b)lsSet('acc-lastb-'+ST.cid,f.b)}
-function createNeed(){const pt={};F.need.forEach(n=>{pt[nid('l')]={n:n.name,g:n.g,gst:'',st:'',op:0,opt:'Dr',sys:''}});saveCo(ST.cid,{ledgers:pt});F.need=null;toast('Ledgers created');saveF(false)}
+function createNeed(){const pt={};F.need.forEach(n=>{const sg=F.pgst&&n.name.toLowerCase()===String(F.p).trim().toLowerCase()?F.pgst:'';pt[nid('l')]={n:n.name,g:n.g,gst:sg,st:sg.slice(0,2),op:0,opt:'Dr',sys:''}});saveCo(ST.cid,{ledgers:pt});F.need=null;toast('Ledgers created');saveF(false)}
 
 VIEWS.reports=()=>'<h1>Reports</h1><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+[['ledger','Ledger','ലെഡ്ജർ'],['cbbook','Cash & bank book','ക്യാഷ് / ബാങ്ക് ബുക്ക്'],['gst','GST summary','ജിഎസ്ടി'],['tb','Trial balance','ട്രയൽ ബാലൻസ്'],['pl','Profit & loss','ലാഭ-നഷ്ടം'],['bs','Balance sheet','ബാലൻസ് ഷീറ്റ്'],['out','Outstanding','കിട്ടാനും കൊടുക്കാനും'],['xl','Export to Excel','എക്സൽ']].map(([r,n,m])=>'<button class="act" '+(r==='xl'?'data-act="xlAll"':r==='cbbook'?'data-act="cbBook"':'data-go="'+r+'"')+'>'+n+'<small class="ml">'+m+'</small></button>').join('')+'</div>';
 const copyBtn=id=>'<button class="sm" data-act="copyT" data-id="'+id+'">Copy table</button>';
@@ -429,6 +431,35 @@ function logoPrev(lg){return lg?'<div class="row" style="align-items:center;marg
 function showLogo(){const e=$('#c_lgp');if(e)e.innerHTML=logoPrev(P.logoTmp)}
 function invDetailsVal(){const g=i=>($(i)?.value||'').trim();if(!$('#c_ad'))return null;const o={addr:g('#c_ad'),phone:g('#c_ph'),email:g('#c_em'),bank:g('#c_bk'),acno:g('#c_ac'),ifsc:g('#c_if').toUpperCase(),upi:g('#c_up'),prefix:g('#c_pf')||'INV-',terms:g('#c_tm')};if(P.logoTmp!==undefined)o.logo=P.logoTmp||'';return o}
 function logoFile(file){const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=Math.min(1,360/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*m);cv.height=Math.round(img.height*m);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);let d=cv.toDataURL('image/png');if(d.length>120000)d=cv.toDataURL('image/jpeg',.85);P.logoTmp=d;showLogo()};img.onerror=()=>{URL.revokeObjectURL(u);toast('That image couldn’t be read',1)};img.src=u}
+
+/* ---------- purchase bill reader ---------- */
+let BILLF=null,BILLL=null;
+function loadBillReader(){if(window.readBill)return Promise.resolve();return BILLL||(BILLL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='billread.js';s.onload=res;s.onerror=()=>{BILLL=null;rej(new Error('Bill reader could not load'))};document.head.append(s)}))}
+const byGst=g=>g?ledgers().find(l=>String(l.gst||'').toUpperCase()===g):null;
+function billCard(f){const b=f.bill;let x='<div class="card bill"><h3 style="margin-top:0">Read from bill <span class="ml">ബില്ലിൽ നിന്ന്</span></h3>';
+  if(b&&b.busy)return x+'<p class="note" id="billst">'+h(b.busy)+'</p></div>';
+  if(b&&b.needPw)return x+'<p class="note">'+(b.bad?'That password didn’t work. Try again.':'This PDF has a password. Enter it to open the bill. It is used only on this phone and isn’t saved.')+'</p><input type="password" id="bl_pw" autocomplete="off"><div class="row" style="margin-top:8px"><button class="pri" data-act="billPw">Open</button><button data-act="billX">Cancel</button></div></div>';
+  if(b&&b.res)x+='<p class="'+(b.ok?'okmsg':'warnmsg')+'">'+b.res+'</p><p class="note">Check the details below against the bill before you save.</p>';
+  else x+='<p class="note">Take a photo of the purchase bill or pick a PDF. The supplier, bill number, date and GST amounts are filled in for you to check.</p>';
+  return x+'<label for="f_bill">'+(b&&b.res?'Read another bill':'Photo or PDF of the bill')+'</label><input type="file" id="f_bill" accept="image/*,application/pdf"></div>'}
+async function billFile(file,pw){if(!F||F.t!=='P')return;BILLF=file;F.bill={busy:'Getting the bill reader ready…'};render();
+  const step=m=>{if(F&&F.bill&&F.bill.busy){F.bill.busy=m;const e=$('#billst');if(e)e.textContent=m}};
+  let r;try{await loadBillReader();r=await readBill(file,(cur().gst||'').toUpperCase(),step,pw)}
+  catch(e){if(!F)return;if(e&&(e.code==='needs-password'||e.code==='wrong-password')){F.bill={needPw:true,bad:e.code==='wrong-password'};render();setTimeout(()=>$('#bl_pw')?.focus(),50);return}
+    F.bill={res:h(e&&e.code==='bad-image'?e.message:'Could not read this file. '+(navigator.onLine?'':'Connect to the internet once so the reader can load, then try again.')),ok:false};render();return}
+  if(!F||F.t!=='P')return;const f=F;
+  if(r.d)f.d=r.d;if(r.no)f.no=r.no;
+  const L=byGst(r.gstin);f.pgst=r.gstin||'';if(L)f.p=L.n;else if(r.name)f.p=r.name.replace(/\b\w+/g,w=>w.length<=3&&/^(PVT|LTD|LLP|CO)$/i.test(w)?w.charAt(0)+w.slice(1).toLowerCase():w.charAt(0)+w.slice(1).toLowerCase());
+  if(r.ok){const pl=f.items[0]?.l||(ledgers().find(l=>l.g==='Purchase Accounts')||{}).n||'Purchases';f.items=r.items.map(i=>({l:pl,tx:String(i.tx),r:i.r}));f.rnd=r.rnd;
+    if(r.inter!=null&&!(r.gstin&&cur().st))f.inter=r.inter;else if(r.gstin)f.inter=r.gstin.slice(0,2)!==(cur().st||'32');else if(r.inter!=null)f.inter=r.inter}
+  if(r.no&&(!f.nar||/^As per bill /.test(f.nar)))f.nar='As per bill '+r.no;
+  let msg,ok=false;
+  if(r.ok){const g=gstCalc({items:f.items.map(i=>({tx:num(i.tx),r:i.r})),inter:f.inter,rnd:f.rnd});ok=Math.abs(g.total-r.total)<=1&&!r.noTotal;
+    msg=r.noTotal?'Read the bill. Taxable ₹'+fm(g.T)+' and GST ₹'+fm(r2(g.c+g.s+g.i))+' were found, but not the bill total. Check that ₹'+fm(g.total)+' is the total on the bill.':ok?'Read the bill. Total ₹'+fm(r.total)+' matches taxable ₹'+fm(g.T)+' + GST ₹'+fm(r2(g.c+g.s+g.i))+'.':'Read the bill, but the total on it (₹'+fm(r.total)+') differs from what was filled (₹'+fm(g.total)+'). Check the amounts.'}
+  else msg='Read the bill'+(r.total?' (total ₹'+fm(r.total)+')':'')+', but couldn’t match the GST amounts. Enter the taxable value and GST rate yourself.';
+  const miss=[!r.gstin&&'supplier GSTIN',!r.no&&'bill number',!r.d&&'date',!f.p&&'supplier name'].filter(Boolean);
+  if(miss.length)msg+=' Not found: '+miss.join(', ')+'.';
+  f.bill={res:h(msg),ok:ok&&!miss.length};render()}
 
 /* ---------- bank import ---------- */
 VIEWS.import=()=>{const cb=inGroups('Bank Accounts','Cash-in-Hand');let x='<h1>Bank statement <span class="ml">ബാങ്ക് സ്റ്റേറ്റ്മെന്റ്</span></h1><p class="sub">Upload the Excel or CSV statement from your bank. Each line is matched to a ledger using your rules, then posted as a receipt or payment.</p>';
@@ -547,7 +578,8 @@ const ACT={
   addRule(){const k=$('#r_k').value.trim(),l=byName($('#r_l').value);if(!k)return toast('Enter the words to look for',1);if(!l)return toast('Pick an existing ledger',1);saveCo(ST.cid,{rules:{[nid('r')]:{k,l:l.id}}});toast('Rule added');render()},
   delRule(el){saveCo(ST.cid,{rules:{[el.dataset.id]:null}});render()},
   impFill(){const n=$('#im_all').value.trim();if(!n)return;IMP.rows.forEach(r=>{if(!r.dup&&!r.l.trim()){r.l=n;r.man=true}});render()},
-  impRules(){impSuggest(false);render()},impPw(){const pw=$('#im_pw')?.value||'';if(!pw||!PDFF)return toast('Enter the password',1);impPdf(PDFF,pw)},impPost,impClear(){IMP=null;render()},
+  impRules(){impSuggest(false);render()},billPw(){const pw=$('#bl_pw')?.value||'';if(!pw||!BILLF)return toast('Enter the password',1);billFile(BILLF,pw)},billX(){if(F)F.bill=null;render()},
+  impPw(){const pw=$('#im_pw')?.value||'';if(!pw||!PDFF)return toast('Enter the password',1);impPdf(PDFF,pw)},impPost,impClear(){IMP=null;render()},
   xlAll(){xlAll()},bkSave
 };
 function pickCo(id){if(!ST.co[id])return;ST.cid=id;lsSet('acc-cid',id);F=null;IMP=null;P.lg='';P.edL=null;bump();if(ST.mode==='db')subV(id);render()}
@@ -578,6 +610,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(t.id==='im_b'&&IMP){IMP.bank=t.value;if(IMP.rows){markDup();render()}return}
   if(t.id==='bk_in'&&t.files[0]){bkLoad(t.files[0]);return}
   if(t.id==='c_lg'&&t.files[0]){logoFile(t.files[0]);return}
+  if(t.id==='f_bill'&&t.files[0]){billFile(t.files[0]);t.value='';return}
 });
 /* keep the open entry form if the phone closes the app in the background */
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')try{sessionStorage.setItem('acc-draft',JSON.stringify({r:R,F,P:{ym:P.ym,t:P.t,from:P.from,to:P.to,asOn:P.asOn,lg:P.lg}}))}catch(e){}});
