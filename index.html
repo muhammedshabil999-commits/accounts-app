@@ -359,12 +359,12 @@ VIEWS.backup=()=>'<h1>Backup and Excel</h1><div class="card"><h3 style="margin-t
 
 /* ---------- bank import ---------- */
 VIEWS.import=()=>{const cb=inGroups('Bank Accounts','Cash-in-Hand');let x='<h1>Bank statement <span class="ml">ബാങ്ക് സ്റ്റേറ്റ്മെന്റ്</span></h1><p class="sub">Upload the Excel or CSV statement from your bank. Each line is matched to a ledger using your rules, then posted as a receipt or payment.</p>';
-  x+='<div class="card"><label for="im_b">Bank ledger</label><input id="im_b" list="dl-cb" autocomplete="off" value="'+h(IMP?.bank||(cb.find(l=>l.g==='Bank Accounts')?.n||''))+'" placeholder="e.g. HDFC Bank 4429"><p class="note">A new name is created under Bank Accounts.</p><label for="im_f">Statement file</label><input type="file" id="im_f" accept=".xlsx,.xls,.csv,.txt"></div>';
-  if(!IMP?.rows)return x+'<p class="note">Works with the usual columns: Date, Narration or Description, Withdrawal or Debit, Deposit or Credit. A Category column, like in the HDFC files sorted earlier, is used when its words match a ledger name.</p>';
+  x+='<div class="card"><label for="im_b">Bank ledger</label><input id="im_b" list="dl-cb" autocomplete="off" value="'+h(IMP?.bank||(cb.find(l=>l.g==='Bank Accounts')?.n||''))+'" placeholder="e.g. HDFC Bank 4429"><p class="note">A new name is created under Bank Accounts.</p><label for="im_f">Statement file</label><input type="file" id="im_f" accept=".xlsx,.xls,.csv,.txt,.pdf,application/pdf"></div>'+impBusy()+'';
+  if(!IMP?.rows)return x+'<p class="note">Excel, CSV or PDF. PDFs that are only pictures of pages are read with OCR, which takes a while; lines whose balance doesn’t add up are marked for you to check. Excel and CSV work with the usual columns: Date, Narration or Description, Withdrawal or Debit, Deposit or Credit. A Category column, like in the HDFC files sorted earlier, is used when its words match a ledger name.</p>';
   const R2=IMP.rows,sel=R2.filter(r=>r.on&&!r.dup),ready=sel.filter(r=>byName(r.l));
-  x+='<h2>'+R2.length+' lines from '+h(IMP.file)+'</h2><p class="note">'+R2.filter(r=>r.dup).length+' already posted · '+R2.filter(r=>!r.dup&&!byName(r.l)).length+' without a ledger · in ₹'+fm(R2.reduce((s,r)=>s+r.dep,0))+' · out ₹'+fm(R2.reduce((s,r)=>s+r.wd,0))+'</p>';
+  const nf=R2.filter(r=>r.flag&&!r.dup).length;x+='<h2>'+R2.length+' lines from '+h(IMP.file)+'</h2>'+(nf?'<div class="warn">'+nf+' line'+(nf>1?'s':'')+' marked <b>check</b>: the amount doesn’t match the running balance, so the PDF may have been read wrong there. Fix the amount or In/Out, then tick the line to include it.</div>':'')+'<p class="note">'+R2.filter(r=>r.dup).length+' already posted · '+R2.filter(r=>!r.dup&&!byName(r.l)).length+' without a ledger · in ₹'+fm(R2.reduce((s,r)=>s+r.dep,0))+' · out ₹'+fm(R2.reduce((s,r)=>s+r.wd,0))+'</p>';
   x+='<div class="card"><div class="row"><div><label for="im_all">Ledger for lines left blank</label><input id="im_all" list="dl-all" autocomplete="off" placeholder="e.g. Suspense"></div><button data-act="impFill" style="flex:0 0 auto">Fill blanks</button></div><div class="row" style="margin-top:8px"><button class="sm" data-act="impRules">Apply rules again</button><button class="sm" data-go="rules">Edit rules</button></div></div>';
-  x+='<div class="card imp" style="padding:6px 8px"><table class="stack"><thead><tr><th></th><th>Date</th><th>Narration</th><th class="n">Amount</th><th>Ledger</th></tr></thead><tbody>'+R2.map((r,i)=>'<tr class="'+(r.dup?'dup':'')+'"><td><input type="checkbox" aria-label="Include line" data-ri="'+i+'" data-rk="on"'+(r.on&&!r.dup?' checked':'')+(r.dup?' disabled':'')+'></td><td>'+h(dfmt(r.d))+(r.dup?' <span class="tag">posted</span>':'')+'</td><td style="font-size:13px;word-break:break-word">'+h(r.nar)+'</td><td class="n '+(r.dep?'pos':'neg')+'">'+(r.dep?'+'+fm(r.dep):'−'+fm(r.wd))+'</td><td><input data-ri="'+i+'" data-rk="l" list="dl-all" autocomplete="off" value="'+h(r.l)+'" aria-label="Ledger"></td></tr>').join('')+'</tbody></table></div>';
+  x+='<div class="card imp" style="padding:6px 8px"><table class="stack"><thead><tr><th></th><th>Date</th><th>Narration</th><th class="n">Amount</th><th>Ledger</th></tr></thead><tbody>'+R2.map((r,i)=>'<tr class="'+(r.dup?'dup':'')+'"><td><input type="checkbox" aria-label="Include line" data-ri="'+i+'" data-rk="on"'+(r.on&&!r.dup?' checked':'')+(r.dup?' disabled':'')+'></td><td>'+h(dfmt(r.d))+(r.dup?' <span class="tag">posted</span>':'')+'</td><td style="font-size:13px;word-break:break-word">'+h(r.nar)+'</td><td class="n '+(r.dep?'pos':'neg')+'">'+(r.flag&&!r.dup?'<span class="tag Y" title="'+h(r.flag)+'">check</span><input data-ri="'+i+'" data-rk="amt" inputmode="decimal" value="'+h(r.dep||r.wd)+'" aria-label="Amount" style="margin:4px 0"><select data-ri="'+i+'" data-rk="dir" aria-label="In or out"><option value="out"'+(r.dep?'':' selected')+'>Out</option><option value="in"'+(r.dep?' selected':'')+'>In</option></select>':(r.dep?'+'+fm(r.dep):'−'+fm(r.wd)))+'</td><td><input data-ri="'+i+'" data-rk="l" list="dl-all" autocomplete="off" value="'+h(r.l)+'" aria-label="Ledger"></td></tr>').join('')+'</tbody></table></div>';
   const unknown=[...new Set(sel.map(r=>r.l.trim()).filter(n=>n&&!byName(n)))];
   if(unknown.length)x+='<div class="warn">'+unknown.length+' ledger name'+(unknown.length>1?'s are':' is')+' new: '+h(unknown.slice(0,6).join(', '))+(unknown.length>6?'…':'')+'. They’ll be created under Suspense Account; change the group later in Ledgers.</div>';
   return x+'<div class="sticky-save"><button class="pri" data-act="impPost">Post selected lines</button><button data-act="impClear">Cancel</button></div>'};
@@ -377,7 +377,19 @@ function findCols(rows){for(let i=0;i<Math.min(40,rows.length);i++){const c=(row
   let d=f(/^(txn |tran |transaction |posting )?(date|dt\.?)$/);if(d<0)d=c.findIndex(v=>/date|\bdt\b/.test(v)&&!/value/.test(v));if(d<0)continue;
   const nar=f(/narration|description|particular|remark|details/),wd=f(/withdraw|debit|^dr\.?$|paid out/),dep=f(/deposit|credit|^cr\.?$|paid in/),amt=f(/^amount|^amt/),ty=f(/^(cr\/dr|dr\/cr|type|dr \/ cr|cr \/ dr)$/),ref=f(/ref|chq|cheque|utr/),cat=f(/^category$|^ledger$|^head$/);
   if(nar<0)continue;if((wd>=0&&dep>=0&&wd!==dep)||amt>=0)return {i,d,nar,wd,dep,amt,ty,ref,cat}}return null}
-async function impFile(file){try{await loadX()}catch(e){toast('Could not load the Excel reader. Connect to the internet once and try again.',1);return}
+function impBusy(){if(!IMP)return '';if(IMP.busy)return '<div class="card"><p id="imbusy" style="margin:0">'+h(IMP.busy)+'</p><p class="note">Keep this screen open. Large picture-only PDFs can take a few minutes.</p></div>';
+  if(IMP.needPw)return '<div class="card"><label for="im_pw">This PDF is password protected. Enter its password</label><input id="im_pw" type="password" autocomplete="off">'+(IMP.pwBad?'<p class="note neg">That password didn’t open the file. Try again.</p>':'')+'<p class="note">The password is only used on this phone to open the file. It isn’t saved or sent anywhere.</p><button class="pri" data-act="impPw" style="width:100%;margin-top:8px">Open PDF</button></div>';return ''}
+let PDFF=null,PDFL=null;
+function loadPdfReader(){if(window.readPdfStatement)return Promise.resolve();return PDFL||(PDFL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='pdfimport.js';s.onload=res;s.onerror=()=>{PDFL=null;rej(new Error('PDF reader could not load'))};document.head.append(s)}))}
+async function impPdf(file,pw){PDFF=file;IMP={...(IMP||{}),busy:'Opening the PDF…',needPw:false,pwBad:false,rows:null,bank:$('#im_b')?.value||IMP?.bank||''};render();
+  const say=m=>{IMP.busy=m;const e=$('#imbusy');if(e)e.textContent=m};
+  try{await loadPdfReader();const r=await window.readPdfStatement(file,say,pw);
+    const out=r.rows.map(x=>({d:x.d,nar:x.nar,ref:'',cat:'',wd:x.wd,dep:x.dep,l:'',on:!x.flag,man:false,dup:false,flag:x.flag}));
+    IMP.busy='';if(!out.length){render();toast('No dated lines with amounts found in this PDF.',1);return}
+    IMP={...IMP,file:file.name,rows:out};PDFF=null;impSuggest(true);markDup();render();const nf=out.filter(x=>x.flag).length;toast(out.length+' lines read'+(nf?', '+nf+' to check':''))}
+  catch(e){console.error(e);IMP.busy='';if(e?.code==='needs-password'||e?.code==='wrong-password'){IMP.needPw=true;IMP.pwBad=e.code==='wrong-password';render();$('#im_pw')?.focus();return}
+    render();toast(/load/i.test(e?.message||'')?'Could not load the PDF reader. Connect to the internet once and try again.':'This PDF couldn’t be read.',1)}}
+async function impFile(file){if(/\.pdf$/i.test(file.name)||file.type==='application/pdf')return impPdf(file);try{await loadX()}catch(e){toast('Could not load the Excel reader. Connect to the internet once and try again.',1);return}
   try{const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});let got=null;
     for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null,blankrows:false});const c=findCols(rows);if(c){got={rows,c};break}}
     if(!got){toast('Couldn’t find Date, Narration and amount columns in this file.',1);return}
@@ -455,7 +467,7 @@ const ACT={
   addRule(){const k=$('#r_k').value.trim(),l=byName($('#r_l').value);if(!k)return toast('Enter the words to look for',1);if(!l)return toast('Pick an existing ledger',1);saveCo(ST.cid,{rules:{[nid('r')]:{k,l:l.id}}});toast('Rule added');render()},
   delRule(el){saveCo(ST.cid,{rules:{[el.dataset.id]:null}});render()},
   impFill(){const n=$('#im_all').value.trim();if(!n)return;IMP.rows.forEach(r=>{if(!r.dup&&!r.l.trim()){r.l=n;r.man=true}});render()},
-  impRules(){impSuggest(false);render()},impPost,impClear(){IMP=null;render()},
+  impRules(){impSuggest(false);render()},impPw(){const pw=$('#im_pw')?.value||'';if(!pw||!PDFF)return toast('Enter the password',1);impPdf(PDFF,pw)},impPost,impClear(){IMP=null;render()},
   xlAll(){xlAll()},bkSave
 };
 function pickCo(id){if(!ST.co[id])return;ST.cid=id;lsSet('acc-cid',id);F=null;IMP=null;P.lg='';P.edL=null;bump();if(ST.mode==='db')subV(id);render()}
@@ -472,7 +484,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.i!=null&&F){F.items[+d.i][d.k]=t.value;const x=$('#tot');if(x)x.innerHTML=totHTML();return}
   if(d.j!=null&&F){F.lines[+d.j][d.k]=t.value;const x=$('#tot');if(x)x.innerHTML=totHTML();return}
   if(d.need!=null&&F?.need){F.need[+d.need].g=t.value;return}
-  if(d.ri!=null&&IMP){const r=IMP.rows[+d.ri];if(d.rk==='on')r.on=t.checked;else{r.l=t.value;r.man=true}return}
+  if(d.ri!=null&&IMP){const r=IMP.rows[+d.ri];if(d.rk==='on')r.on=t.checked;else if(d.rk==='amt'){const a=r2(num(t.value));if(r.dep)r.dep=a;else r.wd=a}else if(d.rk==='dir'){const a=r.dep||r.wd;r.dep=t.value==='in'?a:0;r.wd=t.value==='in'?0:a}else{r.l=t.value;r.man=true}return}
   if(d.p==='q'){P.q=t.value;clearTimeout(qT);qT=setTimeout(()=>{const pos=t.selectionStart;render();const n=document.getElementById(t.id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},350);return}
 });
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
