@@ -1,0 +1,27 @@
+rules_version = '2';
+// Accounts app: a business can be read and edited only by the Google emails in its members list.
+// Only the owner can share, unshare or delete it; a member can remove themselves.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email.lower(); }
+
+    match /businesses/{cid} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [me()];
+      allow update: if signedIn() && me() in resource.data.members
+        && request.resource.data.owner == resource.data.owner
+        && (request.resource.data.members == resource.data.members
+            || resource.data.owner == request.auth.uid
+            || request.resource.data.members == resource.data.members.removeAll([me()]));
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+
+      match /vb/{bid} {
+        allow read, write: if signedIn()
+          && me() in get(/databases/$(database)/documents/businesses/$(cid)).data.members;
+      }
+    }
+  }
+}

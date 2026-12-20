@@ -152,19 +152,20 @@ const SYSL=[['Cash','Cash-in-Hand',''],['Sales','Sales Accounts',''],['Purchase'
 
 /* ---------- store ---------- */
 const ST={co:{},vb:{},cid:null,mode:'boot',slow:false,loaded:false,dbNote:''};
-let DB=null,UID=null,unsubV=null,DL=null,VER=0;
+let DB=null,UID=null,EMAIL='',unsubV=null,DL=null,VER=0,FBU=null,unsubC=null;
 const LSK='acc-app-v1';
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function persistLocal(){if(ST.mode==='local'){try{localStorage.setItem(LSK,JSON.stringify({co:ST.co,vb:ST.vb}));lsSet('acc-saved',String(Date.now()))}catch(e){toast('Could not save on this phone: storage is full. Download a backup.',1)}}}
 const Q={};
 function enqueue(path,fn){const p=(Q[path]||Promise.resolve()).then(fn).catch(e=>{console.error(e);toast('Could not save: '+(e?.code==='quota_exceeded'?'storage is full':e?.message||e?.code||'error'),1)});Q[path]=p;return p}
-const coRef=cid=>DB.doc('data/users/'+UID+'/'+cid);
+const coRef=cid=>DB.doc('businesses/'+cid);
+const isOwner=c=>!c?.owner||c.owner===UID;
 function saveCo(cid,patch){
   const existed=!!ST.co[cid];
   ST.co[cid]=merge(ST.co[cid]||{},clone(patch));
   bump();persistLocal();
-  if(ST.mode==='db'){const ref=coRef(cid),full=clone(ST.co[cid]);enqueue(ref.path,()=>existed?ref.update(patch).catch(e=>{if(e?.code==='invalid_argument')return ref.set(full);throw e}):ref.set(full))}
+  if(ST.mode==='db'){if(!existed)Object.assign(ST.co[cid],{owner:UID,ownerEmail:EMAIL,members:[EMAIL]});const ref=coRef(cid),full=clone(ST.co[cid]);enqueue(ref.path,()=>existed?ref.set(clone(patch),{merge:true}):ref.set(full))}
 }
 const cur=()=>ST.co[ST.cid];
 const B=cid=>ST.vb[cid]||(ST.vb[cid]={});
@@ -179,7 +180,7 @@ function saveVouchers(list,dels=[]){
   for(const [bid,p] of Object.entries(patches)){
     const existed=!!bk[bid];bk[bid]=bk[bid]||{v:{}};bk[bid].v=bk[bid].v||{};
     for(const [id,o] of Object.entries(p))bk[bid].v[id]=o;
-    if(ST.mode==='db'){const ref=coRef(cid).collection('vb').doc(bid),full=clone(bk[bid]);enqueue(ref.path,()=>existed?ref.update({v:p}).catch(e=>{if(e?.code==='invalid_argument')return ref.set(full);throw e}):ref.set(full))}
+    if(ST.mode==='db'){const ref=coRef(cid).collection('vb').doc(bid),full=clone(bk[bid]);enqueue(ref.path,()=>existed?ref.set({v:clone(p)},{merge:true}):ref.set(full))}
   }
   bump();persistLocal();
 }
@@ -242,8 +243,9 @@ function header(){const s=$('#cosel');const cs=live(ST.co).sort((a,b)=>(a.name||
 function bkNote(){if(ST.mode!=='local'||!live(ST.co).length)return '';const last=+lsGet('acc-bk')||0,days=Math.floor((Date.now()-last)/864e5);if(last&&days<7)return '';return '<div class="warn">Your books are kept on this phone. '+(last?'Last backup was '+days+' days ago.':'No backup yet.')+' <a href="#backup">Download a backup</a> and keep it in Drive or WhatsApp. <span class="ml">ബാക്കപ്പ് എടുക്കുക</span></div>'}
 function render(fromData){header();const ae=document.activeElement;if(fromData&&FORMS.has(R)&&ae&&ae.closest?.('#view')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(ST.cid&&!cur())ST.cid=null;fillLists();const V=$('#view');
   if(ST.mode==='boot'||(ST.mode==='db'&&!ST.loaded)){V.innerHTML='<div class="load">Opening your books…<br><span class="ml">തുറക്കുന്നു…</span>'+(ST.slow?'<p>This is taking longer than usual. Check your internet connection.</p>'+(ST.mode==='boot'?'<p><button data-act="goLocal">Use on this phone only</button></p><p class="note">Entries made this way stay in this phone’s browser and don’t sync.</p>':''):'')+'</div>';return}
-  if(!cur()&&R!=='companies'&&R!=='backup'){V.innerHTML=vWelcome();return}
-  const fn=VIEWS[R]||VIEWS.home;V.innerHTML=(R==='home'?bkNote():'')+(ST.dbNote?'<div class="warn">'+h(ST.dbNote)+'</div>':'')+fn()}
+  if(ST.mode==='signin'){V.innerHTML=vSignin();return}
+  if(!cur()&&R!=='companies'&&R!=='backup'){V.innerHTML=syncCards()+vWelcome();return}
+  const fn=VIEWS[R]||VIEWS.home;V.innerHTML=(R==='home'?syncCards()+bkNote():'')+(ST.dbNote?'<div class="warn">'+h(ST.dbNote)+'</div>':'')+fn()}
 function renderView(){render()}
 
 /* ---------- install ---------- */
@@ -346,13 +348,13 @@ VIEWS.bs=()=>{const m=bal(P.asOn,null),c=cur();const p=plCalc('0000-01-01',P.asO
 VIEWS.out=()=>{const m=bal(today(),null);const sec=(g,s)=>ledgers().filter(l=>l.g===g&&r2(m[l.id].cl)).map(l=>[l,r2(s*m[l.id].cl)]).sort((a,b)=>b[1]-a[1]);const D=sec('Sundry Debtors',1),C=sec('Sundry Creditors',-1);const lst=a=>a.length?a.map(([l,v])=>'<div class="it" data-act="openL" data-id="'+h(l.id)+'"><div class="m"><div>'+h(l.n)+'</div></div><div class="amt '+(v<0?'neg':'')+'">₹'+fm(v)+'</div></div>').join(''):'<p class="note">Nothing outstanding.</p>';const sum=a=>a.reduce((s,x)=>s+x[1],0);
   return '<h1>Outstanding</h1><h2>To receive · ₹'+fm(sum(D))+' <span class="ml">കിട്ടാനുള്ളത്</span></h2><div class="card list">'+lst(D)+'</div><h2>To pay · ₹'+fm(sum(C))+' <span class="ml">കൊടുക്കാനുള്ളത്</span></h2><div class="card list">'+lst(C)+'</div>'};
 
-VIEWS.more=()=>'<h1>More</h1><div class="card list">'+[['import','Import bank statement','Excel or CSV from any bank'],['ledgers','Ledgers','Parties, banks, income and expense heads'],['rules','Bank import rules','Words in narration that pick a ledger'],['companies','Businesses','Add, rename or remove clients'],['backup','Backup and Excel','Download everything, or restore a backup']].map(([r,n,d])=>'<div class="it" data-go="'+r+'"><div class="m"><div>'+n+'</div><div>'+d+'</div></div><div class="mut">›</div></div>').join('')+'</div>'+installCard()+'<p class="note">Your books are saved in this phone’s app storage and work without internet. They don’t sync between devices, so download a backup now and then.</p>';
+VIEWS.more=()=>'<h1>More</h1><div class="card list">'+[['import','Import bank statement','Excel or CSV from any bank'],['ledgers','Ledgers','Parties, banks, income and expense heads'],['rules','Bank import rules','Words in narration that pick a ledger'],['companies','Businesses','Add, rename or remove clients'],['backup','Backup and Excel','Download everything, or restore a backup']].map(([r,n,d])=>'<div class="it" data-go="'+r+'"><div class="m"><div>'+n+'</div><div>'+d+'</div></div><div class="mut">›</div></div>').join('')+'</div>'+acctCard()+installCard()+(ST.mode==='db'?'':'<p class="note">Your books are saved in this phone’s app storage and work without internet. They don’t sync between devices, so download a backup now and then.</p>');
 VIEWS.ledgers=()=>{const m=bal(today(),null);const e=P.edL;let x='<h1>Ledgers <span class="ml">ലെഡ്ജറുകൾ</span></h1>';
   x+='<div class="card"><h3 style="margin-top:0">'+(e?.id?'Edit ledger':'New ledger')+'</h3><label for="l_n">Name</label><input id="l_n" value="'+h(e?.n||'')+'"><div class="row"><div><label for="l_g">Group</label><select id="l_g">'+grpOpts(e?.g||'Sundry Debtors')+'</select></div><div><label for="l_gst">GSTIN</label><input id="l_gst" maxlength="15" style="text-transform:uppercase" value="'+h(e?.gst||'')+'"></div></div><div class="row"><div><label for="l_st">State</label><select id="l_st"><option value="">Same as business</option>'+stOpts(e?.st||'')+'</select></div><div><label for="l_op">Opening balance ₹</label><input id="l_op" inputmode="decimal" value="'+h(e?.op||'')+'"></div><div><label for="l_opt">Dr / Cr</label><select id="l_opt"><option'+(e?.opt!=='Cr'?' selected':'')+'>Dr</option><option'+(e?.opt==='Cr'?' selected':'')+'>Cr</option></select></div></div><div class="row" style="margin-top:10px"><button class="pri" data-act="saveL">'+(e?.id?'Save changes':'Add ledger')+'</button>'+(e?.id?'<button data-act="cancelL">Cancel</button><button class="danger" data-act="delL">'+(P.cfmDel==='l'+e.id?'Tap again to delete':'Delete')+'</button>':'')+'</div></div>';
   x+='<label for="l_q">Search ledgers</label><input id="l_q" data-p="q" value="'+h(P.q)+'">';const q=P.q.toLowerCase();
   for(const [g] of GROUPS){const ls=ledgers().filter(l=>l.g===g&&(!q||l.n.toLowerCase().includes(q)));if(!ls.length)continue;x+='<h3>'+h(g)+'</h3><div class="card list" style="padding:2px 12px">'+ls.map(l=>'<div class="it" data-act="editL" data-id="'+h(l.id)+'"><div class="m"><div>'+h(l.n)+'</div>'+(l.gst?'<div>'+h(l.gst)+'</div>':'')+'</div><div class="amt">'+(m[l.id].cl?drcr(m[l.id].cl):'')+'</div></div>').join('')+'</div>'}return x};
 VIEWS.rules=()=>{const rs=rules();return '<h1>Import rules</h1><p class="sub">When a bank narration contains these words, the line goes to this ledger. Longer words win.</p><div class="card"><div class="row"><div><label for="r_k">Words in narration</label><input id="r_k" placeholder="e.g. MDR RCVRY"></div><div><label for="r_l">Ledger</label><input id="r_l" list="dl-all" autocomplete="off"></div></div><button class="pri" data-act="addRule" style="margin-top:10px;width:100%">Add rule</button></div><div class="card list">'+(rs.length?rs.map(r=>'<div class="it"><div class="m"><div>'+h(r.k)+'</div><div>→ '+h(lname(r.l))+'</div></div><button class="sm" data-act="delRule" data-id="'+h(r.id)+'">Remove</button></div>').join(''):'<p class="note">No rules yet.</p>')+'</div>'};
-VIEWS.companies=()=>{const e=P.edC;const cs=live(ST.co);return '<h1>Businesses</h1><div class="card"><h3 style="margin-top:0">'+(e?'Edit '+h(e.name):'Add a business')+'</h3>'+coForm(e)+'<div class="row" style="margin-top:10px"><button class="pri" data-act="'+(e?'coSave':'coAdd')+'">'+(e?'Save':'Add business')+'</button>'+(e?'<button data-act="coCancel">Cancel</button>':'')+'</div></div><div class="card list">'+cs.map(c=>'<div class="it"><div class="m" data-act="coPick" data-id="'+h(c.id)+'"><div>'+h(c.name)+(c.id===ST.cid?' <span class="tag">Open</span>':'')+'</div><div>'+(c.gst?h(c.gst)+' · ':'')+'State '+h(c.st||'')+'</div></div><button class="sm" data-act="coEdit" data-id="'+h(c.id)+'">Edit</button><button class="sm danger" data-act="coDel" data-id="'+h(c.id)+'">'+(P.cfmDel==='c'+c.id?'Delete all?':'Delete')+'</button></div>').join('')+'</div>'};
+VIEWS.companies=()=>{const e=P.edC;const cs=live(ST.co);return '<h1>Businesses</h1><div class="card"><h3 style="margin-top:0">'+(e?'Edit '+h(e.name):'Add a business')+'</h3>'+coForm(e)+'<div class="row" style="margin-top:10px"><button class="pri" data-act="'+(e?'coSave':'coAdd')+'">'+(e?'Save':'Add business')+'</button>'+(e?'<button data-act="coCancel">Cancel</button>':'')+'</div></div><div class="card list">'+cs.map(c=>'<div class="it"><div class="m" data-act="coPick" data-id="'+h(c.id)+'"><div>'+h(c.name)+(c.id===ST.cid?' <span class="tag">Open</span>':'')+'</div><div>'+(c.gst?h(c.gst)+' · ':'')+'State '+h(c.st||'')+'</div></div><button class="sm" data-act="coEdit" data-id="'+h(c.id)+'">Edit</button><button class="sm danger" data-act="coDel" data-id="'+h(c.id)+'">'+(P.cfmDel==='c'+c.id?(isOwner(c)||ST.mode!=='db'?'Delete all?':'Leave?'):(isOwner(c)||ST.mode!=='db'?'Delete':'Leave'))+'</button></div>').join('')+'</div>'+shareCard(cur()&&{...cur(),id:ST.cid})};
 VIEWS.backup=()=>'<h1>Backup and Excel</h1><div class="card"><h3 style="margin-top:0">Excel workbook</h3><p class="note">Day book, vouchers, trial balance, profit and loss, monthly GST and ledgers for the open business, one sheet each.</p><button class="pri" data-act="xlAll" style="width:100%"'+(cur()?'':' disabled')+'>Download Excel</button></div><div class="card"><h3 style="margin-top:0">Full backup</h3><p class="note">A file with every entry of the open business. Keep it somewhere safe, or use it to move the books to another phone.</p><button data-act="bkSave" style="width:100%"'+(cur()?'':' disabled')+'>Download backup</button><label for="bk_in">Restore a backup as a new business</label><input type="file" id="bk_in" accept=".json,application/json"></div><p class="note" id="dlnote"></p>';
 
 /* ---------- bank import ---------- */
@@ -425,7 +427,10 @@ function coCreate(){const n=$('#c_n').value.trim();if(!n)return toast('Enter the
   const lid=n2=>Object.keys(L).find(k=>L[k].n===n2);const RU={};[['MDR','Bank Charges'],['SOUND BOX','Bank Charges'],['CHARGES','Bank Charges'],['GST ON','Bank Charges']].forEach(([k,l])=>RU[nid('r')]={k,l:lid(l)});
   saveCo(cid,{name:n,gst:$('#c_g').value.trim().toUpperCase(),st:$('#c_s').value,ledgers:L,rules:RU,stk:{op:'',cl:''},created:Date.now()});ST.cid=cid;lsSet('acc-cid',cid);if(ST.mode==='db')subV(cid);F=null;IMP=null;toast(n+' added');go('home')}
 const ACT={
-  goLocal(){goLocal()},coAdd:coCreate,
+  goLocal(){lsSet('acc-mode','local');goLocal()},coAdd:coCreate,
+  signIn(){signIn()},useLocal(){lsSet('acc-mode','local');goLocal()},goSignin(){lsSet('acc-mode','');ST.mode='signin';render();scrollTo(0,0)},
+  async signOut(){try{await firebase.auth().signOut();toast('Signed out')}catch(e){toast('Could not sign out',1)}},
+  upLocal(){upLocal()},shareAdd(el){shareAdd(el.dataset.id)},shareDel(el){shareDel(el.dataset.id,el.dataset.e)},
   async install(){if(!INST)return;INST.prompt();try{await INST.userChoice}catch(e){}INST=null;render()},
   coSave(){const n=$('#c_n').value.trim();if(!n)return toast('Enter the business name',1);saveCo(P.edC.id,{name:n,gst:$('#c_g').value.trim().toUpperCase(),st:$('#c_s').value});P.edC=null;toast('Saved');render()},
   coCancel(){P.edC=null;render()},coEdit(el){P.edC={...ST.co[el.dataset.id],id:el.dataset.id};render();scrollTo(0,0)},
@@ -454,7 +459,8 @@ const ACT={
   xlAll(){xlAll()},bkSave
 };
 function pickCo(id){if(!ST.co[id])return;ST.cid=id;lsSet('acc-cid',id);F=null;IMP=null;P.lg='';P.edL=null;bump();if(ST.mode==='db')subV(id);render()}
-async function delCo(id){const bk=B(id);if(ST.mode==='db'){for(const bid of Object.keys(bk)){const ref=coRef(id).collection('vb').doc(bid);await enqueue(ref.path,()=>ref.delete())}const ref=coRef(id);await enqueue(ref.path,()=>ref.delete())}
+async function delCo(id){const bk=B(id);if(ST.mode==='db'&&!isOwner(ST.co[id])){const ref=coRef(id);await enqueue(ref.path,()=>ref.update({members:firebase.firestore.FieldValue.arrayRemove(EMAIL)}));delete ST.co[id];delete ST.vb[id];if(ST.cid===id){ST.cid=live(ST.co)[0]?.id||null;if(ST.cid)subV(ST.cid)}bump();toast('You left this business');render();return}
+  if(ST.mode==='db'){for(const bid of Object.keys(bk)){const ref=coRef(id).collection('vb').doc(bid);await enqueue(ref.path,()=>ref.delete())}const ref=coRef(id);await enqueue(ref.path,()=>ref.delete())}
   delete ST.co[id];delete ST.vb[id];if(ST.cid===id){ST.cid=live(ST.co)[0]?.id||null;if(ST.cid&&ST.mode==='db')subV(ST.cid)}bump();persistLocal();toast('Business deleted');render()}
 
 /* ---------- events ---------- */
@@ -485,20 +491,49 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 function goLocal(){if(ST.mode==='db')return;ST.mode='local';try{const o=JSON.parse(lsGet(LSK)||'{}');ST.co=o.co||{};ST.vb=o.vb||{}}catch(e){}ensureCid();bump();render()}
 function ensureCid(){if(!ST.cid||!ST.co[ST.cid]){const s=lsGet('acc-cid');ST.cid=s&&ST.co[s]?s:(live(ST.co)[0]?.id||null)}}
 let loadT;
-function subCompanies(){loadT=setTimeout(()=>{ST.slow=true;render()},10000);
-  DB.collection('data/users/'+UID).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=clone(d.data()));ST.co=o;
-    if(!s.metadata.fromCache||s.size){ST.loaded=true;clearTimeout(loadT);ST.slow=false}const was=ST.cid;ensureCid();if(ST.cid&&ST.cid!==was||ST.cid&&!unsubV)subV(ST.cid);bump();render(true)},
-  e=>{clearTimeout(loadT);ST.loaded=true;ST.dbNote='Your saved books can’t be reached right now. Reopen the page later.';render()})}
+function subCompanies(){loadT=setTimeout(()=>{ST.slow=true;render()},10000);unsubC?.();
+  unsubC=DB.collection('businesses').where('members','array-contains',EMAIL).onSnapshot({includeMetadataChanges:false},s=>{const o={};s.docs.forEach(d=>o[d.id]=clone(d.data()));ST.co=o;
+    if(!s.metadata.fromCache||s.size||!navigator.onLine){ST.loaded=true;clearTimeout(loadT);ST.slow=false}const was=ST.cid;ensureCid();if(ST.cid&&(ST.cid!==was||!unsubV))subV(ST.cid);bump();render(true)},
+  e=>{console.error(e);clearTimeout(loadT);ST.loaded=true;ST.dbNote='Your saved books can’t be reached right now ('+(e?.code||'error')+'). Reopen the app later.';render()})}
 let curV=null;
-function subV(cid){if(curV===cid&&unsubV)return;unsubV?.();curV=cid;unsubV=DB.doc('data/users/'+UID+'/'+cid).collection('vb').onSnapshot(s=>{if(curV!==cid)return;const o={};s.docs.forEach(d=>o[d.id]=clone(d.data()));ST.vb[cid]=o;bump();render(true)},e=>{ST.dbNote='Entries couldn’t be loaded. Reopen the page later.';render()})}
+function subV(cid){if(curV===cid&&unsubV)return;unsubV?.();curV=cid;unsubV=coRef(cid).collection('vb').onSnapshot(s=>{if(curV!==cid)return;const o={};s.docs.forEach(d=>o[d.id]=clone(d.data()));SVT=0;ST.vb[cid]=o;bump();if(ST.dbNote){ST.dbNote=''}render(true)},e=>{console.warn('entries',e?.code);unsubV=null;curV=null;if(ST.mode==='db'&&ST.cid===cid)setTimeout(()=>{if(ST.mode==='db'&&ST.cid===cid&&!unsubV)subV(cid)},(SVT=Math.min((SVT||1000)*2,30000)));if(SVT>8000){ST.dbNote='Entries couldn’t be loaded yet. Retrying…';render()}})}
+let SVT=0;
+/* ---------- live sync (Firebase) ---------- */
+const loadS=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.append(s)});
+async function fbBoot(){
+  try{await loadS('firebase-config.js')}catch(e){}
+  if(!window.FB_CONFIG){goLocal();return}
+  try{for(const f of ['app','auth','firestore'])await loadS('lib/firebase-'+f+'-compat.js')}catch(e){goLocal();return}
+  firebase.initializeApp(window.FB_CONFIG);
+  const fs=firebase.firestore();try{fs.settings({cacheSizeBytes:firebase.firestore.CACHE_SIZE_UNLIMITED,merge:true})}catch(e){}
+  if(window.FB_EMU){fs.useEmulator('127.0.0.1',8080);firebase.auth().useEmulator('http://127.0.0.1:9099')}
+  try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){console.warn('persistence',e?.code)}
+  const bt=setTimeout(()=>{if(ST.mode==='boot'){ST.slow=true;render()}},10000);
+  firebase.auth().onAuthStateChanged(u=>{clearTimeout(bt);FBU=u;
+    if(u&&u.email){DB=fs;UID=u.uid;EMAIL=u.email.toLowerCase();ST.mode='db';ST.loaded=false;ST.slow=false;ST.co={};ST.vb={};unsubV?.();unsubV=null;curV=null;lsSet('acc-mode','sync');render();subCompanies()}
+    else{unsubC?.();unsubV?.();unsubV=null;curV=null;DB=null;UID=null;EMAIL='';if(ST.mode==='db')ST.mode='boot';if(lsGet('acc-mode')==='local')goLocal();else{ST.mode='signin';render()}}})}
+async function signIn(){if(!window.firebase)return;const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  try{await firebase.auth().signInWithPopup(pr)}catch(e){if(/popup-blocked|operation-not-supported/.test(e?.code||'')){try{await firebase.auth().signInWithRedirect(pr)}catch(e2){toast('Sign-in failed: '+(e2?.code||e2),1)}}else if(!/popup-closed|cancelled-popup/.test(e?.code||''))toast('Sign-in failed: '+(e?.code||e?.message||e),1)}}
+function localData(){try{const o=JSON.parse(lsGet(LSK)||'{}');return {co:o.co||{},vb:o.vb||{}}}catch(e){return {co:{},vb:{}}}}
+async function upLocal(){const o=localData(),cs=Object.entries(o.co).filter(([,c])=>c);if(!cs.length)return;toast('Uploading '+cs.length+' business'+(cs.length>1?'es':'')+'…');
+  try{for(const [cid,c] of cs){const co=clone(c);delete co.id;Object.assign(co,{owner:UID,ownerEmail:EMAIL,members:[EMAIL]});await coRef(cid).set(co,{merge:true});
+      for(const [bid,b] of Object.entries(o.vb[cid]||{}))if(b)await coRef(cid).collection('vb').doc(bid).set(clone(b),{merge:true})}
+    lsSet(LSK+'-uploaded',lsGet(LSK));try{localStorage.removeItem(LSK)}catch(e){}toast('Uploaded. Your books now sync.');render()}
+  catch(e){console.error(e);toast('Upload failed: '+(e?.code||e?.message||e)+'. Your books are still on this phone.',1)}}
+function syncCards(){if(ST.mode!=='db')return '';const n=Object.values(localData().co).filter(Boolean).length;return n?'<div class="warn">'+n+' business'+(n>1?'es are':' is')+' saved on this phone but not in your account yet. <button class="sm pri" data-act="upLocal" style="margin-top:6px;width:100%">Upload to my account</button></div>':''}
+function vSignin(){return '<h1>Sign in to sync your books</h1><p class="sub">Use your Google account. Your businesses then sync on every phone and computer where you sign in, and you can share a business with a client or staff by email. Entries still work without internet and sync when you’re back online.</p><p class="ml">Google account ഉപയോഗിച്ച് login ചെയ്യുക</p><div class="card"><button class="pri" data-act="signIn" style="width:100%">Sign in with Google</button></div><details><summary>Use without signing in</summary><p class="note">Books stay on this phone only and don’t sync. You can sign in later from More.</p><button data-act="useLocal" style="width:100%">Use on this phone only</button></details>'+installCard()}
+function acctCard(){if(!window.FB_CONFIG)return '';if(ST.mode==='db')return '<div class="card"><h3 style="margin-top:0">Live sync is on</h3><p class="note">Signed in as '+h(EMAIL)+'. Changes sync to every device where you sign in.</p><button data-act="signOut" style="width:100%">Sign out</button></div>';
+  return '<div class="card"><h3 style="margin-top:0">Turn on live sync</h3><p class="note">Sign in with Google to keep your books on all your devices and share them with others.</p><button class="pri" data-act="goSignin" style="width:100%">Sign in with Google</button></div>'}
+async function shareAdd(cid){const el=$('#sh_e'),e=String(el?.value||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return toast('Enter a valid email',1);
+  try{await coRef(cid).update({members:firebase.firestore.FieldValue.arrayUnion(e)});toast('Shared with '+e);if(el)el.value='';el?.blur();render()}catch(err){toast('Could not share: '+(err?.code||err),1)}}
+async function shareDel(cid,e){try{await coRef(cid).update({members:firebase.firestore.FieldValue.arrayRemove(e)});toast('Removed '+e);render()}catch(err){toast('Could not remove: '+(err?.code||err),1)}}
+function shareCard(c){if(ST.mode!=='db'||!c)return '';const mem=(c.members||[]).filter(m=>m!==c.ownerEmail);
+  if(!isOwner(c))return '<p class="note">Shared with you by '+h(c.ownerEmail||'the owner')+'.</p>';
+  return '<div class="card"><h3 style="margin-top:0">Share '+h(c.name)+'</h3><p class="note">People you add here see and edit this business’s books after they sign in with that Google email.</p><div class="row"><div><label for="sh_e">Email</label><input id="sh_e" type="email" inputmode="email" autocomplete="off" placeholder="name@gmail.com"></div><button class="pri" data-act="shareAdd" data-id="'+h(c.id)+'" style="flex:0 0 auto">Share</button></div>'+(mem.length?'<div class="list" style="margin-top:8px">'+mem.map(m=>'<div class="it"><div class="m"><div>'+h(m)+'</div></div><button class="sm danger" data-act="shareDel" data-id="'+h(c.id)+'" data-e="'+h(m)+'">Remove</button></div>').join('')+'</div>':'<p class="note">Not shared with anyone yet.</p>')+'</div>'}
 function start(hot){if(!hot?.r){try{const s=JSON.parse(sessionStorage.getItem('acc-draft')||'null');if(s?.r&&(location.hash||'#home').slice(1)===s.r)hot=s}catch(e){}}
   if(hot?.r){R=hot.r;if(hot.F)F=hot.F;if(hot.P)Object.assign(P,hot.P)}else R=(location.hash||'#home').slice(1)||'home';
-  window.claude?.hot?.snapshot?.(()=>({r:R,F,P:{ym:P.ym,t:P.t,from:P.from,to:P.to,asOn:P.asOn,lg:P.lg}}));
-  render();const c=window.claude;if(!c?.use){goLocal();return}
-  const bt=setTimeout(()=>{if(ST.mode==='boot'){ST.slow=true;render()}},10000);
-  Promise.all([c.use('db'),c.use('user')]).then(async([db,user])=>{clearTimeout(bt);if(ST.mode==='local')return;const id=db&&user?await user.id():null;if(!db||!id){goLocal();return}DB=db;UID=id;ST.mode='db';ST.slow=false;render();subCompanies()}).catch(()=>{clearTimeout(bt);goLocal()});
-  getDL()}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+  render();fbBoot()}
+start({});
 
 /* ---------- installable app ---------- */
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW',e)));
