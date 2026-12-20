@@ -1,6 +1,6 @@
 {
-  "name": "Accounts",
-  "short_name": "Accounts",
+  "name": "Zerobal",
+  "short_name": "Zerobal",
   "description": "GST and accounts books for your clients: vouchers, bank import, GSTR-3B, trial balance, P&L, balance sheet, Excel.",
   "id": "./",
   "start_url": "./#home",
