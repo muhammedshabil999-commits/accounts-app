@@ -65,7 +65,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
 .chip.on{background:var(--top);color:#fff;border-color:var(--top)}
 .okmsg{color:var(--pos);font-weight:600;font-size:14px;margin:6px 0}.warnmsg{color:var(--neg);font-weight:600;font-size:14px;margin:6px 0}
 .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--fld);border:1px solid var(--line)}
-.tag.S{color:var(--pos)}.tag.P{color:var(--acc2)}.tag.R{color:var(--pos)}.tag.Y{color:var(--neg)}
+.tag.S{color:var(--pos)}.tag.N,.tag.D{color:var(--neg)}.tag.P{color:var(--acc2)}.tag.R{color:var(--pos)}.tag.Y{color:var(--neg)}
 .list .it{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .list .it:last-child{border:0}
 .it .m{flex:1}
@@ -149,13 +149,14 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='8';
+let toastT;const APPV='9';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
 const GROUPS=[['Capital Account','L'],['Loans (Liability)','L'],['Current Liabilities','L'],['Sundry Creditors','L'],['Duties & Taxes','L'],['Suspense Account','L'],['Fixed Assets','A'],['Investments','A'],['Current Assets','A'],['Loans & Advances (Asset)','A'],['Sundry Debtors','A'],['Cash-in-Hand','A'],['Bank Accounts','A'],['Sales Accounts','I'],['Direct Incomes','I'],['Indirect Incomes','I'],['Purchase Accounts','E'],['Direct Expenses','E'],['Indirect Expenses','E']];
 const NAT=Object.fromEntries(GROUPS);
-const VT={S:['Sales','വിൽപ്പന'],P:['Purchase','വാങ്ങൽ'],R:['Receipt','വരവ്'],Y:['Payment','പണം നൽകൽ'],J:['Journal','ജേണൽ'],C:['Contra','കോൺട്ര']};
+const isG=t=>t==='S'||t==='P'||t==='N'||t==='D',isOut=t=>t==='S'||t==='N';
+const VT={S:['Sales','വിൽപ്പന'],P:['Purchase','വാങ്ങൽ'],N:['Credit note','ക്രെഡിറ്റ് നോട്ട്'],D:['Debit note','ഡെബിറ്റ് നോട്ട്'],R:['Receipt','വരവ്'],Y:['Payment','പണം നൽകൽ'],J:['Journal','ജേണൽ'],C:['Contra','കോൺട്ര']};
 const RATES=[0,0.25,3,5,12,18,28,40];
 const STATES=[['01','Jammu & Kashmir'],['02','Himachal Pradesh'],['03','Punjab'],['04','Chandigarh'],['05','Uttarakhand'],['06','Haryana'],['07','Delhi'],['08','Rajasthan'],['09','Uttar Pradesh'],['10','Bihar'],['11','Sikkim'],['12','Arunachal Pradesh'],['13','Nagaland'],['14','Manipur'],['15','Mizoram'],['16','Tripura'],['17','Meghalaya'],['18','Assam'],['19','West Bengal'],['20','Jharkhand'],['21','Odisha'],['22','Chhattisgarh'],['23','Madhya Pradesh'],['24','Gujarat'],['26','Dadra & Nagar Haveli and Daman & Diu'],['27','Maharashtra'],['29','Karnataka'],['30','Goa'],['31','Lakshadweep'],['32','Kerala'],['33','Tamil Nadu'],['34','Puducherry'],['35','Andaman & Nicobar'],['36','Telangana'],['37','Andhra Pradesh'],['38','Ladakh'],['97','Other Territory']];
 const SYSL=[['Cash','Cash-in-Hand',''],['Sales','Sales Accounts',''],['Purchase','Purchase Accounts',''],['Output CGST','Duties & Taxes','oc'],['Output SGST','Duties & Taxes','os'],['Output IGST','Duties & Taxes','oi'],['Input CGST','Duties & Taxes','ic'],['Input SGST','Duties & Taxes','is'],['Input IGST','Duties & Taxes','ii'],['Round Off','Indirect Expenses','ro'],['Bank Charges','Indirect Expenses',''],['Capital','Capital Account',''],['Suspense','Suspense Account','']];
@@ -179,7 +180,7 @@ function saveCo(cid,patch){
 }
 const cur=()=>ST.co[ST.cid];
 const B=cid=>ST.vb[cid]||(ST.vb[cid]={});
-function normV(v){return {t:v.t,d:v.d,no:v.no||'',p:v.p||'',b:v.b||'',a:r2(v.a)||0,nar:v.nar||'',inter:!!v.inter,rnd:!!v.rnd,items:v.items||null,lines:v.lines||null,inv:v.inv||null,ref:v.ref||'',src:v.src||'',c:v.c||Date.now()}}
+function normV(v){return {t:v.t,d:v.d,no:v.no||'',p:v.p||'',b:v.b||'',a:r2(v.a)||0,nar:v.nar||'',inter:!!v.inter,rnd:!!v.rnd,items:v.items||null,lines:v.lines||null,inv:v.inv||null,on:v.on||'',od:v.od||'',ref:v.ref||'',src:v.src||'',c:v.c||Date.now()}}
 function saveVouchers(list,dels=[]){
   const cid=ST.cid,bk=B(cid),patches={},size={};
   const sz=bid=>size[bid]??(size[bid]=bk[bid]?JSON.stringify(bk[bid]).length:20);
@@ -209,14 +210,14 @@ function rules(){return live(cur()?.rules).filter(r=>r.k).sort((a,b)=>b.k.length
 function gstCalc(v){let T=0,c=0,s=0,i=0;const items=(v.items||[]).map(it=>{const tx=r2(it.tx),r=+it.r||0;const o={l:it.l,tx,r,c:0,s:0,i:0};if(v.inter)o.i=r2(tx*r/100);else{o.c=r2(tx*r/200);o.s=o.c}T+=tx;c+=o.c;s+=o.s;i+=o.i;return o});const pre=r2(T+c+s+i);const ro=v.rnd?r2(Math.round(pre)-pre):0;return {items,T:r2(T),c:r2(c),s:r2(s),i:r2(i),ro,total:r2(pre+ro)}}
 function post(v){
   const L=[];const add=(l,a)=>{a=r2(a);if(l&&a)L.push({l,a})};
-  if(v.t==='S'||v.t==='P'){const g=gstCalc(v),k=v.t==='S'?1:-1;add(v.p,k*g.total);g.items.forEach(it=>add(it.l,-k*it.tx));
-    if(v.inter)add(sys(v.t==='S'?'oi':'ii'),-k*g.i);else{add(sys(v.t==='S'?'oc':'ic'),-k*g.c);add(sys(v.t==='S'?'os':'is'),-k*g.s)}
+  if(isG(v.t)){const g=gstCalc(v),k={S:1,P:-1,N:-1,D:1}[v.t],o=isOut(v.t);add(v.p,k*g.total);g.items.forEach(it=>add(it.l,-k*it.tx));
+    if(v.inter)add(sys(o?'oi':'ii'),-k*g.i);else{add(sys(o?'oc':'ic'),-k*g.c);add(sys(o?'os':'is'),-k*g.s)}
     if(g.ro)add(sys('ro'),-k*g.ro)}
   else if(v.t==='R'){add(v.b,v.a);add(v.p,-v.a)}
   else if(v.t==='Y'||v.t==='C'){add(v.p,v.a);add(v.b,-v.a)}
   else if(v.t==='J')(v.lines||[]).forEach(x=>add(x.l,num(x.dr)-num(x.cr)));
   return L}
-const vAmt=v=>v.t==='S'||v.t==='P'?gstCalc(v).total:v.t==='J'?r2((v.lines||[]).reduce((s,x)=>s+num(x.dr),0)):v.a;
+const vAmt=v=>isG(v.t)?gstCalc(v).total:v.t==='J'?r2((v.lines||[]).reduce((s,x)=>s+num(x.dr),0)):v.a;
 function postings(){if(CACHE.p)return CACHE.p;const out=[];for(const v of allV())for(const p of post(v))out.push({...p,d:v.d,v});return CACHE.p=out}
 /* balance per ledger: Dr positive. from=null → include opening */
 function bal(to,from){const key='b'+to+'|'+from;if(CACHE[key])return CACHE[key];const m={};for(const l of ledgers())m[l.id]={op:from?0:num(l.op)*(l.opt==='Cr'?-1:1),dr:0,cr:0};
@@ -225,10 +226,11 @@ function bal(to,from){const key='b'+to+'|'+from;if(CACHE[key])return CACHE[key];
   for(const k in m){const e=m[k];e.cl=r2(e.op+e.dr-e.cr)}return CACHE[key]=m}
 const drcr=x=>x>=0?fm(x)+' Dr':fm(-x)+' Cr';
 function grpTotals(to,from){const m=bal(to,from),g={};for(const l of ledgers()){g[l.g]=(g[l.g]||0)+m[l.id].cl}return g}
-function gstMonth(ym){const o={out:{T:0,c:0,s:0,i:0},nil:0,b2b:0,b2c:0,rates:{},inw:{T:0,c:0,s:0,i:0},n:{S:0,P:0}};
-  for(const v of allV()){if(v.d.slice(0,7)!==ym||(v.t!=='S'&&v.t!=='P'))continue;const g=gstCalc(v);o.n[v.t]++;
-    if(v.t==='S'){g.items.forEach(it=>{if(!it.r){o.nil+=it.tx;return}o.out.T+=it.tx;o.out.c+=it.c;o.out.s+=it.s;o.out.i+=it.i;const R=o.rates[it.r]||(o.rates[it.r]={T:0,tax:0});R.T+=it.tx;R.tax+=it.c+it.s+it.i});const party=LID(v.p);if(party?.gst)o.b2b+=g.T;else o.b2c+=g.T}
-    else{o.inw.T+=g.T;o.inw.c+=g.c;o.inw.s+=g.s;o.inw.i+=g.i}}
+function gstMonth(ym){const o={out:{T:0,c:0,s:0,i:0},nil:0,b2b:0,b2c:0,rates:{},inw:{T:0,c:0,s:0,i:0},n:{S:0,P:0,N:0,D:0}};
+  for(const v of allV()){if(v.d.slice(0,7)!==ym||!isG(v.t))continue;const g=gstCalc(v);o.n[v.t]=(o.n[v.t]||0)+1;const k=v.t==='N'||v.t==='D'?-1:1;
+    if(isOut(v.t)){g.items.forEach(it=>{if(!it.r){o.nil+=k*it.tx;return}o.out.T+=k*it.tx;o.out.c+=k*it.c;o.out.s+=k*it.s;o.out.i+=k*it.i;const R=o.rates[it.r]||(o.rates[it.r]={T:0,tax:0});R.T+=k*it.tx;R.tax+=k*(it.c+it.s+it.i)});const party=LID(v.p);if(party?.gst)o.b2b+=k*g.T;else o.b2c+=k*g.T}
+    else{o.inw.T+=k*g.T;o.inw.c+=k*g.c;o.inw.s+=k*g.s;o.inw.i+=k*g.i}}
+  for(const x of [o.out,o.inw])for(const q in x)x[q]=r2(x[q]);o.nil=r2(o.nil);
   /* set-off: IGST credit → IGST, CGST, SGST; CGST credit → CGST, IGST; SGST credit → SGST, IGST */
   let liab={i:r2(o.out.i),c:r2(o.out.c),s:r2(o.out.s)},cr={i:r2(o.inw.i),c:r2(o.inw.c),s:r2(o.inw.s)};const use=(f,t)=>{const x=Math.min(cr[f],liab[t]);cr[f]=r2(cr[f]-x);liab[t]=r2(liab[t]-x)};
   use('i','i');use('i','c');use('i','s');use('c','c');use('c','i');use('s','s');use('s','i');o.cash=liab;o.left=cr;return o}
@@ -242,7 +244,8 @@ let R='home',F=null,P={ym:today().slice(0,7),t:'',q:'',lim:150,from:fyStart(toda
 function newF(t){const prev=F;const f={t:t||'S',id:null,bid:null,d:prev?.d||today(),no:'',p:'',b:prev?.b||lsGet('acc-lastb-'+ST.cid)||'',a:'',nar:'',inter:false,rnd:true,items:[{l:'',tx:'',r:18}],lines:[{l:'',dr:'',cr:''},{l:'',dr:'',cr:''}],need:null,cfm:false};
   const sl=inGroups('Sales Accounts')[0],pl=inGroups('Purchase Accounts')[0],cash=inGroups('Cash-in-Hand')[0];
   if(f.t==='S'&&sl)f.items[0].l=sl.n;if(f.t==='P'&&pl)f.items[0].l=pl.n;if(!f.b&&cash)f.b=cash.n;return f}
-function editF(v){F={t:v.t,id:v.id,bid:v.bid,d:v.d,no:v.no,p:v.p?lname(v.p):'',b:v.b?lname(v.b):'',a:v.a||'',nar:v.nar,inter:v.inter,rnd:v.rnd,items:(v.items||[{l:'',tx:'',r:18}]).map(i=>({l:lname(i.l),tx:i.tx,r:i.r})),lines:(v.lines||[{l:'',dr:'',cr:''},{l:'',dr:'',cr:''}]).map(x=>({l:lname(x.l),dr:x.dr||'',cr:x.cr||''})),ref:v.ref,src:v.src,c:v.c,need:null,cfm:false};go('add')}
+function fromOrig(o){const f=F;f.on=o.no;f.od=o.d;f.p=lname(o.p);f.inter=o.inter;f.rnd=o.rnd;f.items=(o.items||[]).map(i=>({l:lname(i.l),tx:String(i.tx),r:i.r}));if(!f.nar)f.nar=(f.t==='N'?'Credit note':'Debit note')+' against '+o.no;toast('Copied from '+o.no+'. Change the amounts to what is being returned.')}
+function editF(v){F={t:v.t,id:v.id,bid:v.bid,d:v.d,no:v.no,on:v.on||'',od:v.od||'',p:v.p?lname(v.p):'',b:v.b?lname(v.b):'',a:v.a||'',nar:v.nar,inter:v.inter,rnd:v.rnd,items:(v.items||[{l:'',tx:'',r:18}]).map(i=>({l:lname(i.l),tx:i.tx,r:i.r})),lines:(v.lines||[{l:'',dr:'',cr:''},{l:'',dr:'',cr:''}]).map(x=>({l:lname(x.l),dr:x.dr||'',cr:x.cr||''})),ref:v.ref,src:v.src,c:v.c,need:null,cfm:false};go('add')}
 
 /* ---------- routing / render ---------- */
 const FORMS=new Set(['add','import','ledgers','companies','rules','inv','items']);
@@ -295,11 +298,12 @@ VIEWS.book=()=>{const vs=allV();const months=[...new Set(vs.map(v=>v.d.slice(0,7
 
 VIEWS.add=()=>{if(!F)F=newF('S');const f=F,t=f.t;let x='<h1>'+(f.id?'Edit ':'New ')+VT[t][0].toLowerCase()+' <span class="ml">'+VT[t][1]+'</span></h1>';
   if(!f.id)x+='<div class="chips">'+Object.entries(VT).map(([k,v])=>'<button class="chip'+(k===t?' on':'')+'" data-act="setT" data-t="'+k+'">'+v[0]+'</button>').join('')+'</div>';
-  x+='<div class="card"><div class="row"><div><label for="f_d">Date</label><input type="date" id="f_d" data-f="d" value="'+h(f.d)+'"></div><div><label for="f_no">'+(t==='S'||t==='P'?'Invoice no.':'Voucher no.')+'</label><input id="f_no" data-f="no" value="'+h(f.no)+'" placeholder="Auto"></div></div>';
+  x+='<div class="card"><div class="row"><div><label for="f_d">Date</label><input type="date" id="f_d" data-f="d" value="'+h(f.d)+'"></div><div><label for="f_no">'+(t==='S'||t==='P'?'Invoice no.':t==='N'||t==='D'?'Note no.':'Voucher no.')+'</label><input id="f_no" data-f="no" value="'+h(f.no)+'" placeholder="Auto"></div></div>';
   if(t==='P'&&!f.id)x+=billCard(f);
-  if(t==='S'||t==='P'){x+='<label for="f_p">'+(t==='S'?'Customer (party or Cash)':'Supplier (party or Cash)')+'</label><input id="f_p" data-f="p" list="dl-all" value="'+h(f.p)+'" autocomplete="off" placeholder="Type to search or add new">'+(t==='P'&&f.pgst?'<p class="note">Supplier GSTIN from the bill: <b>'+h(f.pgst)+'</b>'+(byGst(f.pgst)?'':' (saved on the new ledger)')+'</p>':'')+
+  if(t==='N'||t==='D')x+='<div class="row"><div><label for="f_on">Against invoice no.</label><input id="f_on" data-f="on" list="dl-onv" value="'+h(f.on||'')+'" autocomplete="off" placeholder="Original bill"></div><div><label for="f_od">Invoice date</label><input type="date" id="f_od" data-f="od" value="'+h(f.od||'')+'"></div></div><datalist id="dl-onv">'+allV().filter(v=>v.t===(t==='N'?'S':'P')&&v.no).slice(-300).reverse().map(v=>'<option value="'+h(v.no)+'">'+h(lname(v.p)+' · '+dfmt(v.d)+' · ₹'+fm(vAmt(v)))+'</option>').join('')+'</datalist><p class="note">'+(t==='N'?'Credit note: goods returned by the customer, or a discount or price cut after the sale. It reduces sales and output GST.':'Debit note: goods you returned to the supplier, or a price cut on a purchase. It reduces purchases and input credit.')+' Pick the original bill to copy its details.</p>';
+  if(isG(t)){x+='<label for="f_p">'+(isOut(t)?'Customer (party or Cash)':'Supplier (party or Cash)')+'</label><input id="f_p" data-f="p" list="dl-all" value="'+h(f.p)+'" autocomplete="off" placeholder="Type to search or add new">'+(t==='P'&&f.pgst?'<p class="note">Supplier GSTIN from the bill: <b>'+h(f.pgst)+'</b>'+(byGst(f.pgst)?'':' (saved on the new ledger)')+'</p>':'')+
     '<label class="chk"><input type="checkbox" id="f_inter" data-f="inter"'+(f.inter?' checked':'')+'> Other state (IGST)</label>'+
-    '<h3>Items by tax rate</h3>'+f.items.map((it,i)=>'<div class="irow"><div><label for="i_l'+i+'">'+(t==='S'?'Sales ledger':'Purchase / expense ledger')+'</label><input id="i_l'+i+'" data-i="'+i+'" data-k="l" list="'+(t==='S'?'dl-sales':'dl-purch')+'" value="'+h(it.l)+'" autocomplete="off"></div><div><label for="i_tx'+i+'">Taxable ₹</label><input id="i_tx'+i+'" data-i="'+i+'" data-k="tx" inputmode="decimal" value="'+h(it.tx)+'"></div><div><label for="i_r'+i+'">GST %</label><select id="i_r'+i+'" data-i="'+i+'" data-k="r">'+RATES.map(r=>'<option value="'+r+'"'+(+it.r===r?' selected':'')+'>'+r+'%</option>').join('')+'</select></div><button class="x" data-act="delItem" data-i="'+i+'" aria-label="Remove row"'+(f.items.length<2?' disabled':'')+'>×</button></div>').join('')+
+    '<h3>'+(t==='N'||t==='D'?'Amount of the note by tax rate':'Items by tax rate')+'</h3>'+f.items.map((it,i)=>'<div class="irow"><div><label for="i_l'+i+'">'+(isOut(t)?'Sales ledger':'Purchase / expense ledger')+'</label><input id="i_l'+i+'" data-i="'+i+'" data-k="l" list="'+(isOut(t)?'dl-sales':'dl-purch')+'" value="'+h(it.l)+'" autocomplete="off"></div><div><label for="i_tx'+i+'">Taxable ₹</label><input id="i_tx'+i+'" data-i="'+i+'" data-k="tx" inputmode="decimal" value="'+h(it.tx)+'"></div><div><label for="i_r'+i+'">GST %</label><select id="i_r'+i+'" data-i="'+i+'" data-k="r">'+RATES.map(r=>'<option value="'+r+'"'+(+it.r===r?' selected':'')+'>'+r+'%</option>').join('')+'</select></div><button class="x" data-act="delItem" data-i="'+i+'" aria-label="Remove row"'+(f.items.length<2?' disabled':'')+'>×</button></div>').join('')+
     '<button class="sm" data-act="addItem">+ Another rate</button><label class="chk"><input type="checkbox" id="f_rnd" data-f="rnd"'+(f.rnd?' checked':'')+'> Round off total to rupee</label><div class="totbox" id="tot">'+totHTML()+'</div>'}
   else if(t==='R'||t==='Y'){x+='<label for="f_b">'+(t==='R'?'Received into (cash or bank)':'Paid from (cash or bank)')+'</label><input id="f_b" data-f="b" list="dl-cb" value="'+h(f.b)+'" autocomplete="off">'+
     '<label for="f_p">'+(t==='R'?'Received from (party or income)':'Paid to (party or expense)')+'</label><input id="f_p" data-f="p" list="dl-all" value="'+h(f.p)+'" autocomplete="off" placeholder="Type to search or add new">'+
@@ -312,11 +316,11 @@ VIEWS.add=()=>{if(!F)F=newF('S');const f=F,t=f.t;let x='<h1>'+(f.id?'Edit ':'New
 function totHTML(){const f=F;if(f.t==='J'){const dr=f.lines.reduce((s,x)=>s+num(x.dr),0),cr=f.lines.reduce((s,x)=>s+num(x.cr),0),d=r2(dr-cr);return '<div><span>Debit</span><span>₹'+fm(dr)+'</span></div><div><span>Credit</span><span>₹'+fm(cr)+'</span></div><div class="g"><span>Difference</span><span class="'+(d?'neg':'pos')+'">'+(d?'₹'+fm(Math.abs(d)):'Balanced')+'</span></div>'}
   const g=gstCalc({items:f.items.map(i=>({tx:num(i.tx),r:i.r})),inter:f.inter,rnd:f.rnd});return '<div><span>Taxable value</span><span>₹'+fm(g.T)+'</span></div>'+(f.inter?'<div><span>IGST</span><span>₹'+fm(g.i)+'</span></div>':'<div><span>CGST</span><span>₹'+fm(g.c)+'</span></div><div><span>SGST</span><span>₹'+fm(g.s)+'</span></div>')+(g.ro?'<div><span>Round off</span><span>'+fm(g.ro)+'</span></div>':'')+'<div class="g"><span>Invoice total</span><span>₹'+fm(g.total)+'</span></div>'}
 function autoInter(){const p=byName(F.p),c=cur();if(!p)return;const ps=p.st||(p.gst||'').slice(0,2);if(ps)F.inter=ps!==(c.st||'32')}
-function nextNo(t){const pre={S:'S',P:'P',R:'R',Y:'PY',J:'J',C:'C'}[t];let mx=0;const fs=fyStart(F.d);for(const v of allV())if(v.t===t&&v.d>=fs){const m=String(v.no).match(/(\d+)\s*$/);if(m)mx=Math.max(mx,+m[1])}return pre+'-'+(mx+1)}
+function nextNo(t){const pre={S:'S',P:'P',N:'CN',D:'DN',R:'R',Y:'PY',J:'J',C:'C'}[t];let mx=0;const fs=fyStart(F.d);for(const v of allV())if(v.t===t&&v.d>=fs){const m=String(v.no).match(/(\d+)\s*$/);if(m)mx=Math.max(mx,+m[1])}return pre+'-'+(mx+1)}
 function saveF(again){const f=F,t=f.t,need=[];const idOf=(name,g)=>{const L=byName(name);if(L)return L.id;const n=String(name||'').trim();if(n&&!need.some(x=>x.name.toLowerCase()===n.toLowerCase()))need.push({name:n,g});return ''};
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f.d))return toast('Enter a date',1);
   const v={id:f.id||nid('v'),bid:f.bid,t,d:f.d,no:f.no.trim(),nar:f.nar.trim(),ref:f.ref||'',src:f.src||'',c:f.c};
-  if(t==='S'||t==='P'){v.p=idOf(f.p,t==='S'?'Sundry Debtors':'Sundry Creditors');v.inter=f.inter;v.rnd=f.rnd;v.items=f.items.filter(i=>num(i.tx)).map(i=>({l:idOf(i.l,t==='S'?'Sales Accounts':'Purchase Accounts'),tx:r2(num(i.tx)),r:+i.r}));if(!f.p.trim())return toast('Enter the party',1);if(!v.items.length)return toast('Enter a taxable value',1);if(f.items.some(i=>num(i.tx)&&!String(i.l).trim()))return toast('Pick a ledger for each item',1)}
+  if(isG(t)){v.p=idOf(f.p,isOut(t)?'Sundry Debtors':'Sundry Creditors');v.inter=f.inter;v.rnd=f.rnd;if(t==='N'||t==='D'){v.on=String(f.on||'').trim();v.od=f.od||''}v.items=f.items.filter(i=>num(i.tx)).map(i=>({l:idOf(i.l,isOut(t)?'Sales Accounts':'Purchase Accounts'),tx:r2(num(i.tx)),r:+i.r}));if(!f.p.trim())return toast('Enter the party',1);if(!v.items.length)return toast('Enter a taxable value',1);if(f.items.some(i=>num(i.tx)&&!String(i.l).trim()))return toast('Pick a ledger for each item',1)}
   else if(t==='R'||t==='Y'||t==='C'){v.b=idOf(f.b,t==='C'?'Bank Accounts':'Bank Accounts');v.p=idOf(f.p,t==='C'?'Bank Accounts':t==='R'?'Sundry Debtors':'Indirect Expenses');v.a=r2(num(f.a));if(!f.b.trim()||!f.p.trim())return toast('Fill in both ledgers',1);if(!(v.a>0))return toast('Enter the amount',1)}
   else{v.lines=f.lines.filter(x=>String(x.l).trim()&&(num(x.dr)||num(x.cr))).map(x=>({l:idOf(x.l,'Indirect Expenses'),dr:r2(num(x.dr)),cr:r2(num(x.cr))}));if(v.lines.length<2)return toast('Add at least two lines',1);const d=r2(v.lines.reduce((s,x)=>s+x.dr-x.cr,0));if(d)return toast('Debit and credit differ by ₹'+fm(Math.abs(d)),1)}
   if(need.length){f.need=need;renderView();return}
@@ -334,7 +338,7 @@ VIEWS.ledger=()=>{const l=ledgers().find(x=>x.id===P.lg);let x='<h1>Ledger <span
   const ob=bal(P.to,P.from)[l.id].op;let run=ob,dr=0,cr=0;const rows=[];
   for(const p of postings()){if(p.l!==l.id||p.d<P.from||p.d>P.to)continue;const other=post(p.v).filter(q=>q.l!==l.id&&Math.sign(q.a)!==Math.sign(p.a)).map(q=>lname(q.l));run+=p.a;if(p.a>0)dr+=p.a;else cr-=p.a;rows.push('<tr data-act="editV" data-id="'+h(p.v.id)+'"><td>'+h(dfmt(p.d))+'</td><td>'+h(other.slice(0,2).join(', ')||VT[p.v.t][0])+'<div class="note">'+VT[p.v.t][0]+(p.v.no?' '+h(p.v.no):'')+(p.v.nar?' · '+h(p.v.nar.slice(0,50)):'')+'</div></td><td class="n">'+(p.a>0?fm(p.a):'')+'</td><td class="n">'+(p.a<0?fm(-p.a):'')+'</td><td class="n">'+drcr(run)+'</td></tr>')}
   return x+'<h2>'+h(l.n)+' <span class="mut" style="font-size:14px;font-weight:400">'+h(l.g)+'</span></h2><div class="row" style="justify-content:space-between"><p class="note" style="flex:2">'+rows.length+' entries · closing '+drcr(run)+'</p>'+copyBtn('t_led')+'</div><div class="card" style="padding:6px 10px"><table id="t_led" class="stack"><thead><tr><th>Date</th><th>Particulars</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Balance</th></tr></thead><tbody><tr><td>'+h(dfmt(P.from))+'</td><td>Opening balance</td><td class="n"></td><td class="n"></td><td class="n">'+drcr(ob)+'</td></tr>'+rows.join('')+'<tr class="tot"><td></td><td>Total</td><td class="n">'+fm(dr)+'</td><td class="n">'+fm(cr)+'</td><td class="n">'+drcr(run)+'</td></tr></tbody></table></div>'};
-VIEWS.gst=()=>{const vs=allV();const months=[...new Set([today().slice(0,7),...vs.filter(v=>v.t==='S'||v.t==='P').map(v=>v.d.slice(0,7))])].sort().reverse();if(!months.includes(P.ym))P.ym=months[0];const ym=P.ym,g=gstMonth(ym);
+VIEWS.gst=()=>{const vs=allV();const months=[...new Set([today().slice(0,7),...vs.filter(v=>isG(v.t)).map(v=>v.d.slice(0,7))])].sort().reverse();if(!months.includes(P.ym))P.ym=months[0];const ym=P.ym,g=gstMonth(ym);
   const T=(a)=>a.map(([n,...c])=>'<tr><td>'+n+'</td>'+c.map(v=>'<td class="n">'+fm(v)+'</td>').join('')+'</tr>').join('');
   return '<h1>GST summary <span class="ml">ജിഎസ്ടി</span></h1><label for="g_ym">Month</label><select id="g_ym" data-p="ym">'+months.map(m=>'<option value="'+m+'"'+(m===ym?' selected':'')+'>'+ymL(m)+'</option>').join('')+'</select>'+
   '<div class="hero" style="margin-top:12px"><span class="sub">Cash to pay for '+h(ymL(ym))+' after input credit</span><b class="big">₹'+fm(g.cash.i+g.cash.c+g.cash.s)+'</b><span class="sub">IGST ₹'+fm(g.cash.i)+' · CGST ₹'+fm(g.cash.c)+' · SGST ₹'+fm(g.cash.s)+'</span></div>'+
@@ -343,7 +347,7 @@ VIEWS.gst=()=>{const vs=allV();const months=[...new Set([today().slice(0,7),...v
   (()=>{const o=gstr1(ym),m={};for(const x of o.b2csL)if(x.sply_ty==='INTER'){const k=m[x.pos]||(m[x.pos]={T:0,i:0});k.T+=x.txval;k.i+=x.iamt}for(const x of Object.values(o.b2cl))for(const iv of x.inv){const k=m[x.pos]||(m[x.pos]={T:0,i:0});for(const t of iv.itms){k.T+=t.itm_det.txval;k.i+=t.itm_det.iamt}}
     const ks=Object.keys(m).sort();return ks.length?'<h2>3.2 Inter-state sales to unregistered</h2><div class="card scroll" style="padding:6px 10px"><table id="t_32"><thead><tr><th>Place of supply</th><th class="n">Taxable</th><th class="n">IGST</th></tr></thead><tbody>'+ks.map(k=>'<tr><td>'+h(k+' '+stName(k))+'</td><td class="n">'+fm(m[k].T)+'</td><td class="n">'+fm(m[k].i)+'</td></tr>').join('')+'</tbody></table></div>':''})()+
   '<button data-go="gstr1" style="width:100%;margin-top:12px">GSTR-1 details and JSON for the GST portal</button><h2>GSTR-1 view</h2><div class="card scroll" style="padding:6px 10px"><table><tbody><tr><td>B2B (party has GSTIN)</td><td class="n">'+fm(g.b2b)+'</td></tr><tr><td>B2C (no GSTIN)</td><td class="n">'+fm(g.b2c)+'</td></tr>'+Object.entries(g.rates).sort((a,b)=>a[0]-b[0]).map(([r,o])=>'<tr><td>'+r+'% sales</td><td class="n">'+fm(o.T)+' <span class="mut">tax '+fm(o.tax)+'</span></td></tr>').join('')+'</tbody></table></div>'+
-  '<p class="note">Built from the '+g.n.S+' sales and '+g.n.P+' purchase entries for '+h(ymL(ym))+'. Credit is set off IGST first, then CGST and SGST. Last month’s leftover credit, reverse charge and credit notes are not included yet. Check against the GST portal before filing.</p>'};
+  '<p class="note">Built from the '+g.n.S+' sales, '+g.n.P+' purchase, '+g.n.N+' credit note and '+g.n.D+' debit note entries for '+h(ymL(ym))+'. Credit notes reduce outward tax and debit notes reduce input credit. Credit is set off IGST first, then CGST and SGST. Last month’s leftover credit and reverse charge are not included yet. Check against the GST portal before filing.</p>'};
 function tbRows(asOn){const m=bal(asOn,null);const rows=[];let D=0,C=0;for(const [g] of GROUPS){const ls=ledgers().filter(l=>l.g===g&&(m[l.id].cl||m[l.id].dr||m[l.id].cr));if(!ls.length)continue;let gd=0,gc=0;const sub=ls.map(l=>{const b=m[l.id].cl;if(b>=0)gd+=b;else gc-=b;return [l,b]});rows.push({g,gd,gc,sub});D+=gd;C+=gc}return {rows,D:r2(D),C:r2(C)}}
 VIEWS.tb=()=>{const {rows,D,C}=tbRows(P.asOn);return '<h1>Trial balance <span class="ml">ട്രയൽ ബാലൻസ്</span></h1><label for="p_as">As on</label><input type="date" id="p_as" data-p="asOn" value="'+h(P.asOn)+'"><div class="row" style="justify-content:space-between;margin-top:10px"><p class="note" style="flex:2">'+(r2(D-C)?'<span class="neg">Out by ₹'+fm(Math.abs(D-C))+'. Check opening balances.</span>':'Debit and credit agree.')+'</p>'+copyBtn('t_tb')+'</div>'+
   '<div class="card scroll" style="padding:6px 10px"><table id="t_tb"><thead><tr><th>Ledger</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>'+rows.map(r=>'<tr class="grp"><td>'+h(r.g)+'</td><td class="n">'+(r.gd?fm(r.gd):'')+'</td><td class="n">'+(r.gc?fm(r.gc):'')+'</td></tr>'+r.sub.map(([l,b])=>'<tr data-act="openL" data-id="'+h(l.id)+'"><td style="padding-inline-start:16px">'+h(l.n)+'</td><td class="n">'+(b>0?fm(b):'')+'</td><td class="n">'+(b<0?fm(-b):'')+'</td></tr>').join('')).join('')+'<tr class="tot"><td>Total</td><td class="n">'+fm(D)+'</td><td class="n">'+fm(C)+'</td></tr></tbody></table></div>'};
@@ -440,26 +444,39 @@ const UQC={Nos:'NOS',Pcs:'PCS',Kg:'KGS',Gm:'GMS',Ltr:'LTR',Mtr:'MTR',Box:'BOX',P
 const GSTRE=/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const dmy=d=>d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4);
 function gstr1(ym){const c=cur(),own=String(c.gst||'').toUpperCase(),home=c.st||own.slice(0,2)||'32';
-  const o={b2b:{},b2cl:{},b2cs:{},hsn:{b2b:{},b2c:{}},nil:{},docs:{},warn:[],noHsn:{n:0,T:0},n:0,tot:{T:0,i:0,c:0,s:0,val:0}};
-  const sales=allV().filter(v=>v.t==='S'&&v.d.slice(0,7)===ym).sort((a,b)=>a.d.localeCompare(b.d)||String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
-  for(const v of sales){const g=gstCalc(v);if(!g.T)continue;o.n++;const party=LID(v.p)||{};
+  const o={b2b:{},b2cl:{},b2cs:{},cdnr:{},cdnur:[],hsn:{b2b:{},b2c:{}},nil:{},docs:{},cdocs:{},warn:[],noHsn:{n:0,T:0},n:0,nn:0,tot:{T:0,i:0,c:0,s:0,val:0}};
+  const sales=allV().filter(v=>(v.t==='S'||v.t==='N')&&v.d.slice(0,7)===ym).sort((a,b)=>a.d.localeCompare(b.d)||String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
+  for(const v of sales){const g=gstCalc(v);if(!g.T)continue;const cn=v.t==='N',sg=cn?-1:1;if(cn)o.nn++;else o.n++;const party=LID(v.p)||{};
     const ctin=String(v.inv?.gst||party.gst||'').trim().toUpperCase();const reg=!!ctin;
     if(reg&&!GSTRE.test(ctin))o.warn.push('GSTIN '+ctin+' of '+(party.n||v.inv?.name||'')+' (invoice '+v.no+') looks wrong.');
     const pos=String(v.inv?.pos||party.st||(reg?ctin.slice(0,2):'')||(v.inter?'':home)).padStart(2,'0');
     if(v.inter&&(!pos||pos==='00'||pos===home))o.warn.push('Invoice '+v.no+' is IGST but the customer’s state isn’t known. Add the state or GSTIN on the party ledger.');
     const inum=String(v.no||'').slice(0,16),taxed=g.items.filter(i=>i.r),val=g.total;
-    o.tot.T+=g.T;o.tot.i+=g.i;o.tot.c+=g.c;o.tot.s+=g.s;o.tot.val+=val;
+    o.tot.T+=sg*g.T;o.tot.i+=sg*g.i;o.tot.c+=sg*g.c;o.tot.s+=sg*g.s;o.tot.val+=sg*val;
     // nil / exempt lines
     const nilT=r2(g.items.filter(i=>!i.r).reduce((a,i)=>a+i.tx,0));
-    if(nilT){const k=(v.inter?'INTR':'INTRA')+(reg?'B2B':'B2C');o.nil[k]=r2((o.nil[k]||0)+nilT)}
+    if(nilT){const k=(v.inter?'INTR':'INTRA')+(reg?'B2B':'B2C');o.nil[k]=r2((o.nil[k]||0)+sg*nilT)}
     const byR={};for(const i of taxed){const b=byR[i.r]||(byR[i.r]={rt:i.r,txval:0,iamt:0,camt:0,samt:0});b.txval+=i.tx;b.iamt+=i.i;b.camt+=i.c;b.samt+=i.s}
     const itms=Object.values(byR).map((b,n)=>({num:n+1,itm_det:{txval:r2(b.txval),rt:b.rt,...(v.inter?{iamt:r2(b.iamt)}:{camt:r2(b.camt),samt:r2(b.samt)}),csamt:0}}));
-    if(itms.length){const inv={inum,idt:dmy(v.d),val,pos,rchrg:'N',inv_typ:'R',itms};
+    if(itms.length&&cn){const nt={ntty:'C',nt_num:inum,nt_dt:dmy(v.d),val,pos,rchrg:'N',inv_typ:'R',itms,on:v.on||'',od:v.od?dmy(v.od):''};
+      if(reg)(o.cdnr[ctin]||(o.cdnr[ctin]={ctin,name:party.n||'',nt:[]})).nt.push(nt);
+      else if(v.inter&&(()=>{const org=allV().find(x=>x.t==='S'&&String(x.no)===String(v.on));return org?gstCalc(org).total>100000:val>100000})())o.cdnur.push({typ:'B2CL',...nt});
+      else for(const b of Object.values(byR)){const ty=v.inter?'INTER':'INTRA',k=pos+'|'+b.rt+'|'+ty;const x=o.b2cs[k]||(o.b2cs[k]={sply_ty:ty,pos,typ:'OE',rt:b.rt,txval:0,iamt:0,camt:0,samt:0,csamt:0});x.txval-=b.txval;x.iamt-=b.iamt;x.camt-=b.camt;x.samt-=b.samt}}
+    else if(itms.length){const inv={inum,idt:dmy(v.d),val,pos,rchrg:'N',inv_typ:'R',itms};
       if(reg)(o.b2b[ctin]||(o.b2b[ctin]={ctin,name:party.n||v.inv?.name||'',inv:[]})).inv.push(inv);
       else if(v.inter&&val>100000)(o.b2cl[pos]||(o.b2cl[pos]={pos,inv:[]})).inv.push({inum,idt:inv.idt,val,itms});
       else for(const b of Object.values(byR)){const ty=v.inter?'INTER':'INTRA',k=pos+'|'+b.rt+'|'+ty;const x=o.b2cs[k]||(o.b2cs[k]={sply_ty:ty,pos,typ:'OE',rt:b.rt,txval:0,iamt:0,camt:0,samt:0,csamt:0});x.txval+=b.txval;x.iamt+=b.iamt;x.camt+=b.camt;x.samt+=b.samt}}
     // HSN summary from invoice lines
     const side=reg?'b2b':'b2c';
+    if(cn){const org=allV().find(x=>x.t==='S'&&String(x.no)===String(v.on)&&x.inv?.lines?.length);
+      if(org){// spread the note over the original invoice's HSN lines, rate by rate
+        const ol=invCalc({lines:org.inv.lines.map(x=>({...x,q:String(x.q),rate:String(x.rate),disc:String(x.disc||'')})),inter:v.inter}).lines;
+        for(const b of Object.values(byR)){const ls=ol.filter(l=>(+l.r||0)===b.rt&&String(l.hsn||'').trim());const tt=ls.reduce((a,l)=>a+l.tx,0);if(!tt){o.noHsn.n++;o.noHsn.T-=b.txval;continue}
+          for(const l of ls){const f=l.tx/tt,hsn=String(l.hsn).replace(/\s/g,''),svc=/^99/.test(hsn),uqc=svc?'NA':(UQC[l.unit]||'OTH'),k=hsn+'|'+uqc+'|'+l.r;
+            const x=o.hsn[side][k]||(o.hsn[side][k]={hsn_sc:hsn,desc:String(l.n).slice(0,30),uqc,qty:0,rt:+l.r||0,txval:0,iamt:0,camt:0,samt:0,csamt:0});
+            x.txval-=b.txval*f;x.iamt-=b.iamt*f;x.camt-=b.camt*f;x.samt-=b.samt*f}}}
+      else{o.cnNoHsn=(o.cnNoHsn||0)+1}
+      const m=String(v.no||'').match(/^(.*?)(\d+)\s*$/);const pre=m?m[1]:String(v.no);const d=o.cdocs[pre]||(o.cdocs[pre]={pre,list:[]});d.list.push({no:String(v.no),n:m?+m[2]:0});continue}
     if(v.inv?.lines?.length){for(const l of invCalc({lines:v.inv.lines.map(x=>({...x,q:String(x.q),rate:String(x.rate),disc:String(x.disc||'')})),inter:v.inter}).lines){
         const hsn=String(l.hsn||'').replace(/\s/g,'');if(!hsn){o.noHsn.n++;o.noHsn.T+=l.tx;continue}
         const svc=/^99/.test(hsn),uqc=svc?'NA':(UQC[l.unit]||'OTH'),k=hsn+'|'+uqc+'|'+l.r;
@@ -473,8 +490,10 @@ function gstr1(ym){const c=cur(),own=String(c.gst||'').toUpperCase(),home=c.st||
   else if(!GSTRE.test(own))o.warn.unshift('This business’s GSTIN '+own+' looks wrong. Check it in More › Businesses.');
   if(o.noHsn.n)o.warn.push(o.noHsn.n+' sale'+(o.noHsn.n>1?'s':'')+' (₹'+fm(o.noHsn.T)+') have no HSN code, so they’re missing from the HSN summary. Make sales with GST invoice, or add HSN in the HSN table on the portal.');
   const R=x=>{for(const k of ['txval','iamt','camt','samt','qty'])if(k in x)x[k]=k==='qty'?Math.round(x[k]*1000)/1000:r2(x[k]);return x};
-  o.b2csL=Object.values(o.b2cs).map(R).sort((a,b)=>a.pos.localeCompare(b.pos)||a.rt-b.rt);
+  o.b2csL=Object.values(o.b2cs).map(R).filter(x=>x.txval||x.iamt||x.camt).sort((a,b)=>a.pos.localeCompare(b.pos)||a.rt-b.rt);
   for(const sd of ['b2b','b2c'])o.hsn[sd+'L']=Object.values(o.hsn[sd]).map(R).sort((a,b)=>a.hsn_sc.localeCompare(b.hsn_sc)).map((x,i)=>({...x,num:i+1}));
+  if(o.cnNoHsn)o.warn.push(o.cnNoHsn+' credit note'+(o.cnNoHsn>1?'s are':' is')+' not linked to a GST invoice with HSN codes, so the HSN summary isn’t reduced for '+(o.cnNoHsn>1?'them':'it')+'. Pick the original invoice number on the note.');
+  const dl=D=>Object.values(D).map(d=>{d.list.sort((a,b)=>a.n-b.n);return {from:d.list[0].no,to:d.list[d.list.length-1].no,totnum:d.list.length,cancel:0,net_issue:d.list.length}});o.cdocL=dl(o.cdocs);
   o.docL=Object.values(o.docs).map(d=>{d.list.sort((a,b)=>a.n-b.n);return {from:d.list[0].no,to:d.list[d.list.length-1].no,totnum:d.list.length,cancel:0,net_issue:d.list.length}});
   for(const k in o.tot)o.tot[k]=r2(o.tot[k]);
   return o}
@@ -482,30 +501,35 @@ function gstr1Json(ym){const c=cur(),o=gstr1(ym);const H=x=>{const {hsn_sc,...r}
   const j={gstin:String(c.gst||'').toUpperCase(),fp:ym.slice(5,7)+ym.slice(0,4),version:'GST3.2.3',hash:'hash'};
   const b2b=Object.values(o.b2b).map(x=>({ctin:x.ctin,inv:x.inv}));if(b2b.length)j.b2b=b2b;
   const b2cl=Object.values(o.b2cl);if(b2cl.length)j.b2cl=b2cl;
+  const strip=({on,od,typ,...n})=>n;
+  const cdnr=Object.values(o.cdnr).map(x=>({ctin:x.ctin,nt:x.nt.map(strip)}));if(cdnr.length)j.cdnr=cdnr;
+  if(o.cdnur.length)j.cdnur=o.cdnur.map(n=>{const {rchrg,inv_typ,...r}=strip(n);return {typ:'B2CL',...r}});
   if(o.b2csL.length)j.b2cs=o.b2csL.map(x=>{const y={sply_ty:x.sply_ty,pos:x.pos,typ:'OE',rt:x.rt,txval:x.txval};if(x.sply_ty==='INTER')y.iamt=x.iamt;else{y.camt=x.camt;y.samt=x.samt}y.csamt=0;return y});
   const nil=Object.entries(o.nil);if(nil.length)j.nil={inv:['INTRB2B','INTRAB2B','INTRB2C','INTRAB2C'].map(k=>({sply_ty:k,expt_amt:0,nil_amt:r2(o.nil[k]||0),ngsup_amt:0}))};
   j.hsn={hsn_b2b:o.hsn.b2bL.map(H),hsn_b2c:o.hsn.b2cL.map(H)};
-  j.doc_issue={doc_det:o.docL.length?[{doc_num:1,docs:o.docL.map((d,i)=>({num:i+1,...d}))}]:[]};
+  j.doc_issue={doc_det:[...(o.docL.length?[{doc_num:1,docs:o.docL.map((d,i)=>({num:i+1,...d}))}]:[]),...(o.cdocL.length?[{doc_num:5,docs:o.cdocL.map((d,i)=>({num:i+1,...d}))}]:[])]};
   return {j,o}}
-function gstr1Dl(){const c=cur();if(!c.gst)return toast('Add this business’s GSTIN first (More › Businesses)',1);const {j,o}=gstr1Json(P.ym);if(!o.n)return toast('No sales in '+ymL(P.ym),1);
+function gstr1Dl(){const c=cur();if(!c.gst)return toast('Add this business’s GSTIN first (More › Businesses)',1);const {j,o}=gstr1Json(P.ym);if(!o.n&&!o.nn)return toast('No sales in '+ymL(P.ym),1);
   saveFile(safeN(c.name)+'-GSTR1-'+j.fp+'.json',JSON.stringify(j))}
-VIEWS.gstr1=()=>{const vs=allV();const months=[...new Set([today().slice(0,7),...vs.filter(v=>v.t==='S').map(v=>v.d.slice(0,7))])].sort().reverse();if(!months.includes(P.ym))P.ym=months[0];const ym=P.ym,o=gstr1(ym),c=cur();
+VIEWS.gstr1=()=>{const vs=allV();const months=[...new Set([today().slice(0,7),...vs.filter(v=>v.t==='S'||v.t==='N').map(v=>v.d.slice(0,7))])].sort().reverse();if(!months.includes(P.ym))P.ym=months[0];const ym=P.ym,o=gstr1(ym),c=cur();
   const tb=(id,head,rows)=>'<div class="card scroll" style="padding:6px 10px"><table id="'+id+'"><thead><tr>'+head.map((x,i)=>'<th'+(/₹|Rate|Qty|Count|Cancelled|Net/.test(x)?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map((x,i)=>'<td'+(typeof x==='number'?' class="n"':'')+'>'+(typeof x==='number'?(/^(Qty|Count|Rate %|Cancelled|Net issued)$/.test(head[i])?String(x):fm(x)):h(x))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+head.length+'" class="mut">None</td></tr>')+'</tbody></table></div>';
   const b2b=Object.values(o.b2b).flatMap(x=>x.inv.map(i=>[x.ctin,x.name,i.inum,i.idt,i.pos,r2(i.itms.reduce((a,t)=>a+t.itm_det.txval,0)),r2(i.itms.reduce((a,t)=>a+(t.itm_det.iamt||0)+(t.itm_det.camt||0)+(t.itm_det.samt||0),0)),i.val]));
   const b2cl=Object.values(o.b2cl).flatMap(x=>x.inv.map(i=>[i.inum,i.idt,x.pos,r2(i.itms.reduce((a,t)=>a+t.itm_det.txval,0)),r2(i.itms.reduce((a,t)=>a+t.itm_det.iamt,0)),i.val]));
   const hsnR=L=>L.map(x=>[x.hsn_sc,x.desc,x.uqc,x.qty,x.rt,x.txval,x.iamt,r2(x.camt+x.samt)]);
   const sec=(t,id)=>'<div class="row" style="justify-content:space-between;align-items:center"><h2 style="flex:2">'+t+'</h2>'+copyBtn(id)+'</div>';
   return '<h1>GSTR-1 <span class="ml">ജിഎസ്ടിആർ-1</span></h1><label for="g1_ym">Month</label><select id="g1_ym" data-p="ym">'+months.map(m=>'<option value="'+m+'"'+(m===ym?' selected':'')+'>'+ymL(m)+'</option>').join('')+'</select>'+
-  '<div class="hero" style="margin-top:12px"><span class="sub">'+o.n+' sales in '+h(ymL(ym))+(c.gst?' · '+h(c.gst):'')+'</span><b class="big">₹'+fm(o.tot.T)+'</b><span class="sub">Sales before GST · IGST ₹'+fm(o.tot.i)+' · CGST ₹'+fm(o.tot.c)+' · SGST ₹'+fm(o.tot.s)+'</span></div>'+
+  '<div class="hero" style="margin-top:12px"><span class="sub">'+o.n+' sales'+(o.nn?', '+o.nn+' credit notes':'')+' in '+h(ymL(ym))+(c.gst?' · '+h(c.gst):'')+'</span><b class="big">₹'+fm(o.tot.T)+'</b><span class="sub">Sales before GST · IGST ₹'+fm(o.tot.i)+' · CGST ₹'+fm(o.tot.c)+' · SGST ₹'+fm(o.tot.s)+'</span></div>'+
   (o.warn.length?'<div class="card">'+o.warn.map(w=>'<p class="warnmsg" style="font-weight:500">'+h(w)+'</p>').join('')+'</div>':'')+
-  '<button class="pri" data-act="gstr1Dl" style="width:100%;margin-top:6px">Download JSON for GST portal</button><p class="note">On the GST portal: Returns › GSTR-1 › Prepare offline › Upload, pick this file, then check the summary and file. Credit/debit notes, exports and advances aren’t included yet.</p>'+
+  '<button class="pri" data-act="gstr1Dl" style="width:100%;margin-top:6px">Download JSON for GST portal</button><p class="note">On the GST portal: Returns › GSTR-1 › Prepare offline › Upload, pick this file, then check the summary and file. Sales credit notes are included. Exports and advances aren’t included yet.</p>'+
   sec('4A B2B invoices','t_b2b')+tb('t_b2b',['GSTIN','Party','Invoice','Date','POS','Taxable ₹','Tax ₹','Value ₹'],b2b)+
   sec('5 B2C large (IGST, over ₹1 lakh)','t_b2cl')+tb('t_b2cl',['Invoice','Date','POS','Taxable ₹','IGST ₹','Value ₹'],b2cl)+
   sec('7 B2C others','t_b2cs')+tb('t_b2cs',['Type','POS','Rate %','Taxable ₹','IGST ₹','CGST ₹','SGST ₹'],o.b2csL.map(x=>[x.sply_ty==='INTER'?'Inter-state':'Intra-state',x.pos+' '+stName(x.pos),x.rt,x.txval,x.iamt,x.camt,x.samt]))+
   (Object.keys(o.nil).length?sec('8 Nil rated','t_nil')+tb('t_nil',['Supply','Nil rated ₹'],Object.entries(o.nil).map(([k,v])=>[{INTRB2B:'Inter-state to registered',INTRAB2B:'Intra-state to registered',INTRB2C:'Inter-state to unregistered',INTRAB2C:'Intra-state to unregistered'}[k],v])):'')+
+  sec('9B Credit notes, registered (CDNR)','t_cdnr')+tb('t_cdnr',['GSTIN','Party','Note','Date','Against','POS','Taxable ₹','Tax ₹','Value ₹'],Object.values(o.cdnr).flatMap(x=>x.nt.map(n=>[x.ctin,x.name,n.nt_num,n.nt_dt,n.on,n.pos,r2(n.itms.reduce((a,t)=>a+t.itm_det.txval,0)),r2(n.itms.reduce((a,t)=>a+(t.itm_det.iamt||0)+(t.itm_det.camt||0)+(t.itm_det.samt||0),0)),n.val])))+
+  (o.cdnur.length?sec('9B Credit notes, unregistered (CDNUR)','t_cdnur')+tb('t_cdnur',['Note','Date','Against','POS','Taxable ₹','IGST ₹','Value ₹'],o.cdnur.map(n=>[n.nt_num,n.nt_dt,n.on,n.pos,r2(n.itms.reduce((a,t)=>a+t.itm_det.txval,0)),r2(n.itms.reduce((a,t)=>a+t.itm_det.iamt,0)),n.val])):'')+
   sec('12 HSN summary, B2B','t_hb')+tb('t_hb',['HSN','Description','UQC','Qty','Rate %','Taxable ₹','IGST ₹','CGST+SGST ₹'],hsnR(o.hsn.b2bL))+
   sec('12 HSN summary, B2C','t_hc')+tb('t_hc',['HSN','Description','UQC','Qty','Rate %','Taxable ₹','IGST ₹','CGST+SGST ₹'],hsnR(o.hsn.b2cL))+
-  sec('13 Documents issued','t_doc')+tb('t_doc',['From','To','Count','Cancelled','Net issued'],o.docL.map(d=>[d.from,d.to,d.totnum,d.cancel,d.net_issue]))};
+  sec('13 Documents issued','t_doc')+tb('t_doc',['Document','From','To','Count','Cancelled','Net issued'],[...o.docL.map(d=>['Invoices',d.from,d.to,d.totnum,d.cancel,d.net_issue]),...o.cdocL.map(d=>['Credit notes',d.from,d.to,d.totnum,d.cancel,d.net_issue])])};
 
 /* ---------- purchase bill reader ---------- */
 let BILLF=null,BILLL=null;
@@ -602,10 +626,10 @@ const safeN=s=>String(s||'books').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g
 async function xlAll(){if(!cur())return;try{await loadX()}catch(e){return toast('Could not load the Excel writer. Connect to the internet once and try again.',1)}
   const c=cur(),wb=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);const vs=allV();
   add('Day Book',[['Date','Type','No','Ledger','Debit','Credit','Narration'],...vs.flatMap(v=>post(v).map(p=>[dfmt(v.d),VT[v.t][0],v.no,lname(p.l),p.a>0?r2(p.a):'',p.a<0?r2(-p.a):'',v.nar]))]);
-  add('Vouchers',[['Date','Type','No','Party','Taxable','CGST','SGST','IGST','Total','Narration'],...vs.map(v=>{const g=v.t==='S'||v.t==='P'?gstCalc(v):null;return [dfmt(v.d),VT[v.t][0],v.no,v.t==='J'?'':lname(v.p),g?g.T:'',g?g.c:'',g?g.s:'',g?g.i:'',vAmt(v),v.nar]})]);
+  add('Vouchers',[['Date','Type','No','Party','Taxable','CGST','SGST','IGST','Total','Narration'],...vs.map(v=>{const g=isG(v.t)?gstCalc(v):null;return [dfmt(v.d),VT[v.t][0],v.no,v.t==='J'?'':lname(v.p),g?g.T:'',g?g.c:'',g?g.s:'',g?g.i:'',vAmt(v),v.nar]})]);
   const t=today(),tb=tbRows(t);add('Trial Balance',[['Trial balance as on '+dfmt(t)],['Group','Ledger','Debit','Credit'],...tb.rows.flatMap(r=>r.sub.map(([l,b])=>[r.g,l.n,b>0?r2(b):'',b<0?r2(-b):''])),['','Total',tb.D,tb.C]]);
   const from=fyStart(t),p=plCalc(from,t);add('Profit & Loss',[['Profit & loss '+dfmt(from)+' to '+dfmt(t)],['Head','Amount'],...p.sales.ls.map(([l,v])=>[l.n,-v]),['Closing stock',p.cs],['Opening stock',-p.os],...p.pur.ls.map(([l,v])=>[l.n,-v]),['Gross profit',p.gp],...p.ii.ls.map(([l,v])=>[l.n,-v]),...p.ie.ls.map(([l,v])=>[l.n,-v]),['Net profit',p.np]]);
-  const months=[...new Set(vs.filter(v=>v.t==='S'||v.t==='P').map(v=>v.d.slice(0,7)))].sort();add('GST Monthly',[['Month','Outward taxable','Out IGST','Out CGST','Out SGST','Inward taxable','ITC IGST','ITC CGST','ITC SGST','Cash IGST','Cash CGST','Cash SGST'],...months.map(m=>{const g=gstMonth(m);return [ymL(m),r2(g.out.T),r2(g.out.i),r2(g.out.c),r2(g.out.s),r2(g.inw.T),r2(g.inw.i),r2(g.inw.c),r2(g.inw.s),g.cash.i,g.cash.c,g.cash.s]})]);
+  const months=[...new Set(vs.filter(v=>isG(v.t)).map(v=>v.d.slice(0,7)))].sort();add('GST Monthly',[['Month','Outward taxable','Out IGST','Out CGST','Out SGST','Inward taxable','ITC IGST','ITC CGST','ITC SGST','Cash IGST','Cash CGST','Cash SGST'],...months.map(m=>{const g=gstMonth(m);return [ymL(m),r2(g.out.T),r2(g.out.i),r2(g.out.c),r2(g.out.s),r2(g.inw.T),r2(g.inw.i),r2(g.inw.c),r2(g.inw.s),g.cash.i,g.cash.c,g.cash.s]})]);
   const m=bal(t,null);add('Ledgers',[['Name','Group','GSTIN','Opening','Dr/Cr','Closing'],...ledgers().map(l=>[l.n,l.g,l.gst||'',num(l.op),l.opt||'Dr',drcr(m[l.id].cl)])]);
   const arr=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveFile(safeN(c.name)+'-accounts-'+t+'.xlsx',new Uint8Array(arr))}
 function bkSave(){const c=cur();if(!c)return;const data=JSON.stringify({app:'accounts',v:1,company:c,vb:B(ST.cid)});lsSet('acc-bk',String(Date.now()));saveFile(safeN(c.name)+'-backup-'+today()+'.json',data)}
@@ -667,7 +691,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.it,tr[data-act]')){e.preventDefault();e.target.click()}});
 let qT;
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
-  if(d.f&&F){F[d.f]=t.type==='checkbox'?t.checked:t.value;if(d.f==='inter'||d.f==='rnd'){const x=$('#tot');if(x)x.innerHTML=totHTML()}if(d.f==='p'&&(F.t==='S'||F.t==='P')&&byName(t.value)){autoInter();const c=$('#f_inter');if(c)c.checked=F.inter;const x=$('#tot');if(x)x.innerHTML=totHTML()}return}
+  if(d.f&&F){F[d.f]=t.type==='checkbox'?t.checked:t.value;if(d.f==='inter'||d.f==='rnd'){const x=$('#tot');if(x)x.innerHTML=totHTML()}if(d.f==='on'&&(F.t==='N'||F.t==='D')){const o=allV().find(v=>v.t===(F.t==='N'?'S':'P')&&String(v.no)===t.value.trim());if(o){fromOrig(o);renderView();return}}
+    if(d.f==='p'&&isG(F.t)&&byName(t.value)){autoInter();const c=$('#f_inter');if(c)c.checked=F.inter;const x=$('#tot');if(x)x.innerHTML=totHTML()}return}
   if(d.i!=null&&F){F.items[+d.i][d.k]=t.value;const x=$('#tot');if(x)x.innerHTML=totHTML();return}
   if(d.j!=null&&F){F.lines[+d.j][d.k]=t.value;const x=$('#tot');if(x)x.innerHTML=totHTML();return}
   if(d.v&&INV){INV[d.v]=t.type==='checkbox'?t.checked:t.value;if(d.v==='p'){const L=byName(t.value);if(L){if(L.gst&&!INV.gst){INV.gst=L.gst;const e=$('#v_gst');if(e)e.value=L.gst}if(L.addr&&!INV.addr){INV.addr=L.addr;const e=$('#v_addr');if(e)e.value=L.addr}}}const x=$('#vtot');if(x)x.innerHTML=invTot();return}
