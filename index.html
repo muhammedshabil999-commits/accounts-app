@@ -150,7 +150,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='15';
+let toastT;const APPV='16';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -400,7 +400,7 @@ VIEWS.ledgers=()=>{const m=bal(today(),null);const e=P.edL;let x='<h1>Ledgers <s
   for(const [g] of GROUPS){const ls=ledgers().filter(l=>l.g===g&&(!q||l.n.toLowerCase().includes(q)));if(!ls.length)continue;x+='<h3>'+h(g)+'</h3><div class="card list" style="padding:2px 12px">'+ls.map(l=>'<div class="it" data-act="editL" data-id="'+h(l.id)+'"><div class="m"><div>'+h(l.n)+'</div>'+(l.gst?'<div>'+h(l.gst)+'</div>':'')+'</div><div class="amt">'+(m[l.id].cl?drcr(m[l.id].cl):'')+'</div></div>').join('')+'</div>'}return x};
 VIEWS.rules=()=>{const rs=rules();return '<h1>Import rules</h1><p class="sub">When a bank narration contains these words, the line goes to this ledger. Longer words win.</p><div class="card"><div class="row"><div><label for="r_k">Words in narration</label><input id="r_k" placeholder="e.g. MDR RCVRY"></div><div><label for="r_l">Ledger</label><input id="r_l" list="dl-all" autocomplete="off"></div></div><button class="pri" data-act="addRule" style="margin-top:10px;width:100%">Add rule</button></div><div class="card list">'+(rs.length?rs.map(r=>'<div class="it"><div class="m"><div>'+h(r.k)+'</div><div>→ '+h(lname(r.l))+'</div></div><button class="sm" data-act="delRule" data-id="'+h(r.id)+'">Remove</button></div>').join(''):'<p class="note">No rules yet.</p>')+'</div>'};
 VIEWS.companies=()=>{const e=P.edC;const cs=live(ST.co);return '<h1>Businesses</h1><div class="card"><h3 style="margin-top:0">'+(e?'Edit '+h(e.name):'Add a business')+'</h3>'+coForm(e)+invDetailsForm(e)+'<div class="row" style="margin-top:10px"><button class="pri" data-act="'+(e?'coSave':'coAdd')+'">'+(e?'Save':'Add business')+'</button>'+(e?'<button data-act="coCancel">Cancel</button>':'')+'</div></div><div class="card list">'+cs.map(c=>'<div class="it"><div class="m" data-act="coPick" data-id="'+h(c.id)+'"><div>'+h(c.name)+(c.id===ST.cid?' <span class="tag">Open</span>':'')+'</div><div>'+(c.gst?h(c.gst)+' · ':'')+'State '+h(c.st||'')+' · '+({acc:'Accounts only',trade:'With inventory',eng:'Engineer / contractor'}[btOf(c)])+'</div></div><button class="sm" data-act="coEdit" data-id="'+h(c.id)+'">Edit</button><button class="sm danger" data-act="coDel" data-id="'+h(c.id)+'">'+(P.cfmDel==='c'+c.id?(isOwner(c)||ST.mode!=='db'?'Delete all?':'Leave?'):(isOwner(c)||ST.mode!=='db'?'Delete':'Leave'))+'</button></div>').join('')+'</div>'+shareCard(cur()&&{...cur(),id:ST.cid})};
-VIEWS.backup=()=>'<h1>Backup and Excel</h1><div class="card"><h3 style="margin-top:0">Excel workbook</h3><p class="note">Day book, vouchers, trial balance, profit and loss, monthly GST and ledgers for the open business, one sheet each.</p><button class="pri" data-act="xlAll" style="width:100%"'+(cur()?'':' disabled')+'>Download Excel</button></div><div class="card"><h3 style="margin-top:0">Full backup</h3><p class="note">A file with every entry of the open business. Keep it somewhere safe, or use it to move the books to another phone.</p><button data-act="bkSave" style="width:100%"'+(cur()?'':' disabled')+'>Download backup</button><label for="bk_in">Restore a backup as a new business</label><input type="file" id="bk_in" accept=".json,application/json"></div><p class="note" id="dlnote"></p>';
+VIEWS.backup=()=>'<h1>Backup and Excel</h1><div class="card"><h3 style="margin-top:0">Tally Prime <span class="ml">ടാലിയിലേക്ക്</span></h3><p class="note">Ledgers with opening balance and GSTIN, stock items, and all entries in the period, with GST. Open the business in Tally Prime first, then import.</p>'+periodBar()+'<div class="row" style="margin-top:8px"><button class="pri" data-act="tallyXml"'+(cur()?'':' disabled')+'>Tally XML file</button><button data-act="tallyXl"'+(cur()?'':' disabled')+'>Excel for Tally</button></div><p class="note">XML is the sure way: in Tally Prime press Alt+O (Import) › Masters, pick the file; then Alt+O › Transactions, pick the same file. Turn on Credit Note and Debit Note voucher types (F11) first if you use them. Excel: Alt+O › Transactions › Excel, choose “Debit/Credit in one column” when Tally asks for the layout.</p></div><div class="card"><h3 style="margin-top:0">Excel workbook</h3><p class="note">Day book, vouchers, trial balance, profit and loss, monthly GST and ledgers for the open business, one sheet each.</p><button class="pri" data-act="xlAll" style="width:100%"'+(cur()?'':' disabled')+'>Download Excel</button></div><div class="card"><h3 style="margin-top:0">Full backup</h3><p class="note">A file with every entry of the open business. Keep it somewhere safe, or use it to move the books to another phone.</p><button data-act="bkSave" style="width:100%"'+(cur()?'':' disabled')+'>Download backup</button><label for="bk_in">Restore a backup as a new business</label><input type="file" id="bk_in" accept=".json,application/json"></div><p class="note" id="dlnote"></p>';
 
 /* ---------- GST invoice ---------- */
 const UNITS=['Nos','Pcs','Kg','Gm','Ltr','Mtr','Box','Pkt','Set','Pair','Hrs','Job','Month'];
@@ -566,6 +566,55 @@ VIEWS.gstr1=()=>{const vs=allV();const months=[...new Set([today().slice(0,7),..
   sec('12 HSN summary, B2C','t_hc')+tb('t_hc',['HSN','Description','UQC','Qty','Rate %','Taxable ₹','IGST ₹','CGST+SGST ₹'],hsnR(o.hsn.b2cL))+
   sec('13 Documents issued','t_doc')+tb('t_doc',['Document','From','To','Count','Cancelled','Net issued'],[...o.docL.map(d=>['Invoices',d.from,d.to,d.totnum,d.cancel,d.net_issue]),...o.cdocL.map(d=>['Credit notes',d.from,d.to,d.totnum,d.cancel,d.net_issue])])};
 
+/* ---------- Tally Prime export ---------- */
+const TGRP={'Suspense Account':'Suspense A/c'};
+const xe=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+const TVT={S:'Sales',P:'Purchase',R:'Receipt',Y:'Payment',J:'Journal',C:'Contra',N:'Credit Note',D:'Debit Note'};
+const tdate=d=>d.replace(/-/g,'');
+const TAXH={oc:'Central Tax',ic:'Central Tax',os:'State Tax',is:'State Tax',oi:'Integrated Tax',ii:'Integrated Tax'};
+function tallyStock(v){if(!invOn())return null;const ls=v.stk||(v.t==='S'?v.inv?.lines:null);if(!ls?.length||!isG(v.t))return null;
+  return invCalc({lines:ls.map(x=>({...x,q:String(x.q),rate:String(x.rate),disc:String(x.disc||'')})),inter:v.inter}).lines.filter(l=>l.tx&&String(l.n).trim())}
+function tallyXmlText(from,to){const c=cur(),L=ledgers(),vs=allV().filter(v=>v.d>=from&&v.d<=to).sort((a,b)=>a.d.localeCompare(b.d));
+  const msg=x=>'<TALLYMESSAGE xmlns:UDF="TallyUDF">'+x+'</TALLYMESSAGE>\n';let out='';
+  // units and stock items
+  if(invOn()){const units=new Set(items().map(i=>i.unit||'Nos'));for(const v of vs)(tallyStock(v)||[]).forEach(l=>units.add(l.unit||'Nos'));
+    for(const u of units)out+=msg('<UNIT NAME="'+xe(u)+'" ACTION="Create"><NAME>'+xe(u)+'</NAME><ISSIMPLEUNIT>Yes</ISSIMPLEUNIT><DECIMALPLACES>2</DECIMALPLACES></UNIT>');
+    const seen=new Set();const its=[...items()];for(const v of vs)(tallyStock(v)||[]).forEach(l=>{if(!itemBy(l.n))its.push({n:l.n.trim(),unit:l.unit,hsn:l.hsn,gst:l.r})});
+    for(const i of its){const k=i.n.toLowerCase();if(seen.has(k)||i.svc)continue;seen.add(k);const oq=num(i.oq),or=num(i.or),u=xe(i.unit||'Nos');
+      out+=msg('<STOCKITEM NAME="'+xe(i.n)+'" ACTION="Create"><NAME.LIST><NAME>'+xe(i.n)+'</NAME></NAME.LIST><BASEUNITS>'+u+'</BASEUNITS>'+(i.hsn?'<HSNCODE>'+xe(i.hsn)+'</HSNCODE>':'')+
+        (oq?'<OPENINGBALANCE> '+oq+' '+u+'</OPENINGBALANCE><OPENINGRATE>'+or+'/'+u+'</OPENINGRATE><OPENINGVALUE>-'+r2(oq*or)+'</OPENINGVALUE>':'')+'</STOCKITEM>')}}
+  // ledgers: Tally keeps debit as negative and credit as positive
+  for(const l of L){const g=TGRP[l.g]||l.g,op=num(l.op),amt=op?(l.opt==='Cr'?op:-op):0,party=l.g==='Sundry Debtors'||l.g==='Sundry Creditors';
+    out+=msg('<LEDGER NAME="'+xe(l.n)+'" ACTION="'+(l.n==='Cash'?'Alter':'Create')+'"><NAME.LIST><NAME>'+xe(l.n)+'</NAME></NAME.LIST><PARENT>'+xe(g)+'</PARENT>'+(party?'<ISBILLWISEON>Yes</ISBILLWISEON>':'')+
+      (l.sys&&TAXH[l.sys]?'<TAXTYPE>GST</TAXTYPE><GSTDUTYHEAD>'+TAXH[l.sys]+'</GSTDUTYHEAD>':'')+(l.gst?'<GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE><PARTYGSTIN>'+xe(l.gst)+'</PARTYGSTIN>':'')+
+      ((l.st||l.gst)?'<LEDSTATENAME>'+xe(stName(l.st||String(l.gst).slice(0,2)))+'</LEDSTATENAME>':'')+(l.addr?'<ADDRESS.LIST TYPE="String">'+String(l.addr).split(/\n/).map(a=>'<ADDRESS>'+xe(a)+'</ADDRESS>').join('')+'</ADDRESS.LIST>':'')+
+      '<OPENINGBALANCE>'+amt+'</OPENINGBALANCE></LEDGER>')}
+  // vouchers
+  for(const v of vs){const vt=TVT[v.t];if(!vt)continue;const st=tallyStock(v),P=post(v),inv=!!st;const itemL=new Set(inv?(v.items||[]).map(i=>i.l):[]);const party=isG(v.t)?v.p:'';
+    const view=inv?'Invoice Voucher View':'Accounting Voucher View';
+    let x='<VOUCHER VCHTYPE="'+vt+'" ACTION="Create" OBJVIEW="'+view+'"><DATE>'+tdate(v.d)+'</DATE><VOUCHERTYPENAME>'+vt+'</VOUCHERTYPENAME><VOUCHERNUMBER>'+xe(v.no)+'</VOUCHERNUMBER>'+
+      (v.t==='P'||v.t==='D'?'<REFERENCE>'+xe(v.no)+'</REFERENCE>':'')+(party?'<PARTYLEDGERNAME>'+xe(lname(party))+'</PARTYLEDGERNAME>':'')+'<NARRATION>'+xe(v.nar)+'</NARRATION><PERSISTEDVIEW>'+view+'</PERSISTEDVIEW>'+(inv?'<ISINVOICE>Yes</ISINVOICE>':'');
+    if(inv){const dr=v.t==='P'||v.t==='N';// purchase and sales return bring stock in (debit); sales and purchase return take it out (credit)
+      for(const l of st){const amt=r2(l.tx),u=xe(l.unit||'Nos'),led=lname((v.items||[]).find(i=>+i.r===+l.r)?.l||v.items?.[0]?.l);
+        x+='<ALLINVENTORYENTRIES.LIST><STOCKITEMNAME>'+xe(String(l.n).trim())+'</STOCKITEMNAME><ISDEEMEDPOSITIVE>'+(dr?'Yes':'No')+'</ISDEEMEDPOSITIVE><RATE>'+r2(num(l.rate))+'/'+u+'</RATE>'+(num(l.disc)?'<DISCOUNT>'+num(l.disc)+'</DISCOUNT>':'')+'<AMOUNT>'+(dr?-amt:amt)+'</AMOUNT><ACTUALQTY> '+num(l.q)+' '+u+'</ACTUALQTY><BILLEDQTY> '+num(l.q)+' '+u+'</BILLEDQTY>'+
+          '<ACCOUNTINGALLOCATIONS.LIST><LEDGERNAME>'+xe(led)+'</LEDGERNAME><ISDEEMEDPOSITIVE>'+(dr?'Yes':'No')+'</ISDEEMEDPOSITIVE><AMOUNT>'+(dr?-amt:amt)+'</AMOUNT></ACCOUNTINGALLOCATIONS.LIST></ALLINVENTORYENTRIES.LIST>'}}
+    const tag=inv?'LEDGERENTRIES.LIST':'ALLLEDGERENTRIES.LIST';
+    for(const p of P){if(itemL.has(p.l))continue;const dr=p.a>0,a=r2(Math.abs(p.a)),isP=p.l===party,L1=LID(p.l);const ref=(v.t==='N'||v.t==='D')&&v.on;
+      x+='<'+tag+'><LEDGERNAME>'+xe(lname(p.l))+'</LEDGERNAME><ISDEEMEDPOSITIVE>'+(dr?'Yes':'No')+'</ISDEEMEDPOSITIVE>'+(isP?'<ISPARTYLEDGER>Yes</ISPARTYLEDGER>':'')+'<AMOUNT>'+(dr?-a:a)+'</AMOUNT>'+
+        (isP&&(L1?.g==='Sundry Debtors'||L1?.g==='Sundry Creditors')?'<BILLALLOCATIONS.LIST><NAME>'+xe(ref?v.on:v.no)+'</NAME><BILLTYPE>'+(ref?'Agst Ref':'New Ref')+'</BILLTYPE><AMOUNT>'+(dr?-a:a)+'</AMOUNT></BILLALLOCATIONS.LIST>':'')+'</'+tag+'>'}
+    out+=msg(x+'</VOUCHER>')}
+  return '<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES><SVCURRENTCOMPANY>'+xe(c.name)+'</SVCURRENTCOMPANY></STATICVARIABLES></REQUESTDESC><REQUESTDATA>\n'+out+'</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>'}
+function tallyXml(){const c=cur();if(!c)return;const n=allV().filter(v=>v.d>=P.from&&v.d<=P.to).length;saveFile(safeN(c.name)+'-tally-'+P.from+'-to-'+P.to+'.xml',tallyXmlText(P.from,P.to));toast('Tally file ready: '+ledgers().length+' ledgers, '+n+' entries')}
+async function tallyXl(){const c=cur();if(!c)return;try{await loadX()}catch(e){return toast('Could not load the Excel writer. Connect to the internet once and try again.',1)}
+  const wb=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
+  add('Ledgers',[['Name','Group Name','Opening Balance','Dr/Cr','GSTIN/UIN','State','Address'],...ledgers().map(l=>[l.n,TGRP[l.g]||l.g,num(l.op)||'',num(l.op)?(l.opt||'Dr'):'',l.gst||'',(l.st||l.gst)?stName(l.st||String(l.gst).slice(0,2)):'',String(l.addr||'').replace(/\n/g,', ')])]);
+  if(invOn())add('Stock Items',[['Name','Units','HSN/SAC','GST Rate','Opening Quantity','Opening Rate','Opening Value'],...items().filter(i=>!i.svc).map(i=>[i.n,i.unit||'Nos',i.hsn||'',i.gst,num(i.oq)||'',num(i.or)||'',r2(num(i.oq)*num(i.or))||''])]);
+  const rows=[['Voucher Date','Voucher Type Name','Voucher Number','Reference No.','Ledger Name','Amount','Dr/Cr','Narration']];
+  for(const v of allV().filter(v=>v.d>=P.from&&v.d<=P.to).sort((a,b)=>a.d.localeCompare(b.d))){const vt=TVT[v.t];if(!vt)continue;
+    for(const p of post(v))rows.push([dfmt(v.d),vt,v.no,v.on||'',lname(p.l),r2(Math.abs(p.a)),p.a>0?'Dr':'Cr',v.nar||''])}
+  add('Vouchers',rows);
+  const arr=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveFile(safeN(c.name)+'-tally-'+P.from+'-to-'+P.to+'.xlsx',new Uint8Array(arr))}
+
 /* ---------- sites / projects ---------- */
 const sitesOn=()=>cur()?.sites==='on';
 const siteList=()=>Object.entries(cur()?.site||{}).filter(([,s])=>s).map(([id,s])=>({...s,id})).sort((a,b)=>(a.done-b.done)||a.n.localeCompare(b.n));
@@ -720,7 +769,7 @@ function impPost(){const bn=String($('#im_b')?.value||IMP.bank||'').trim();if(!b
 /* ---------- excel / backup ---------- */
 async function getDL(){if(DL!==null)return DL;try{DL=await window.claude?.use?.('downloads')||false}catch(e){DL=false}return DL}
 async function saveFile(name,data){const d=await getDL();const note=$('#dlnote');
-  if(!d){try{const type=name.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/json';const blob=new Blob([data],{type});
+  if(!d){try{const type=name.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':name.endsWith('.xml')?'application/xml':'application/json';const blob=new Blob([data],{type});
       const file=new File([blob],name,{type});
       if(standalone()&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name});toast('Shared '+name);return}catch(e){if(e?.name==='AbortError')return}}
       const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('Saved '+name+' to Downloads')}
@@ -781,7 +830,7 @@ const ACT={
   addRule(){const k=$('#r_k').value.trim(),l=byName($('#r_l').value);if(!k)return toast('Enter the words to look for',1);if(!l)return toast('Pick an existing ledger',1);saveCo(ST.cid,{rules:{[nid('r')]:{k,l:l.id}}});toast('Rule added');render()},
   delRule(el){saveCo(ST.cid,{rules:{[el.dataset.id]:null}});render()},
   impFill(){const n=$('#im_all').value.trim();if(!n)return;IMP.rows.forEach(r=>{if(!r.dup&&!r.l.trim()){r.l=n;r.man=true}});render()},
-  impRules(){impSuggest(false);render()},gstr1Dl,addCommon(){const L=btLedgers(btOf(cur()),cur().ledgers,true);saveCo(ST.cid,{ledgers:L});toast(Object.keys(L).length+' ledgers added');render()},siteNew(){P.edS={};render()},siteEdit(el){P.edS={...cur().site[el.dataset.id],id:el.dataset.id};go('sites')},siteCancel(){P.edS=null;render()},siteOpen(el){P.so=el.dataset.id;go('site')},siteSave(){const n=$('#s_n').value.trim();if(!n)return toast('Enter the site name',1);const id=P.edS?.id||nid('s');saveCo(ST.cid,{site:{[id]:{n,cl:$('#s_cl').value.trim(),loc:$('#s_loc').value.trim(),cv:r2(num($('#s_cv').value)),sd:$('#s_sd').value,done:$('#s_dn').checked}}});P.edS=null;toast('Site saved');render()},fMode(el){F.mode=el.dataset.m;if(F.mode==='item'){if(!F.sl)F.sl=[newSL()];if(!F.il)F.il=F.items[0]?.l||(isOut(F.t)?inGroups('Sales Accounts')[0]?.n:inGroups('Purchase Accounts')[0]?.n)||'';syncSL()}renderView()},slAdd(){F.sl.push(newSL());renderView()},slDel(el){F.sl.splice(+el.dataset.i,1);syncSL();renderView()},stkItem(el){P.si=el.dataset.n;go('stockitem')},billPw(){const pw=$('#bl_pw')?.value||'';if(!pw||!BILLF)return toast('Enter the password',1);billFile(BILLF,pw)},billX(){if(F)F.bill=null;render()},
+  impRules(){impSuggest(false);render()},gstr1Dl,tallyXml,tallyXl,addCommon(){const L=btLedgers(btOf(cur()),cur().ledgers,true);saveCo(ST.cid,{ledgers:L});toast(Object.keys(L).length+' ledgers added');render()},siteNew(){P.edS={};render()},siteEdit(el){P.edS={...cur().site[el.dataset.id],id:el.dataset.id};go('sites')},siteCancel(){P.edS=null;render()},siteOpen(el){P.so=el.dataset.id;go('site')},siteSave(){const n=$('#s_n').value.trim();if(!n)return toast('Enter the site name',1);const id=P.edS?.id||nid('s');saveCo(ST.cid,{site:{[id]:{n,cl:$('#s_cl').value.trim(),loc:$('#s_loc').value.trim(),cv:r2(num($('#s_cv').value)),sd:$('#s_sd').value,done:$('#s_dn').checked}}});P.edS=null;toast('Site saved');render()},fMode(el){F.mode=el.dataset.m;if(F.mode==='item'){if(!F.sl)F.sl=[newSL()];if(!F.il)F.il=F.items[0]?.l||(isOut(F.t)?inGroups('Sales Accounts')[0]?.n:inGroups('Purchase Accounts')[0]?.n)||'';syncSL()}renderView()},slAdd(){F.sl.push(newSL());renderView()},slDel(el){F.sl.splice(+el.dataset.i,1);syncSL();renderView()},stkItem(el){P.si=el.dataset.n;go('stockitem')},billPw(){const pw=$('#bl_pw')?.value||'';if(!pw||!BILLF)return toast('Enter the password',1);billFile(BILLF,pw)},billX(){if(F)F.bill=null;render()},
   impPw(){const pw=$('#im_pw')?.value||'';if(!pw||!PDFF)return toast('Enter the password',1);impPdf(PDFF,pw)},impPost,impClear(){IMP=null;render()},
   xlAll(){xlAll()},bkSave
 };
@@ -879,7 +928,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     if(!busy())location.reload();else{toast('App updated. It will refresh when you finish this entry.');addEventListener('hashchange',()=>{if(!busy())location.reload()})}});
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(e=>console.warn('SW',e)))}
 try{navigator.storage?.persist?.()}catch(e){}
-window._acc={gstr1Json,saveVouchers,nid,cur,today,P,ledgers}; // for tests
+window._acc={tallyXmlText,gstr1Json,saveVouchers,nid,cur,today,P,ledgers}; // for tests
 }
 </script>
 </body>
