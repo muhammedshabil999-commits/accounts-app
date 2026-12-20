@@ -150,7 +150,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='17';
+let toastT;const APPV='18';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -257,11 +257,11 @@ function fromOrig(o){const f=F;const ol=o.stk||o.inv?.lines;if(invOn()&&ol?.leng
 function editF(v){F={site:v.site||'',t:v.t,id:v.id,bid:v.bid,d:v.d,no:v.no,on:v.on||'',od:v.od||'',...(v.stk?{mode:'item',il:lname(v.items?.[0]?.l),sl:v.stk.map(l=>({...l,q:String(l.q),rate:String(l.rate),disc:l.disc?String(l.disc):''}))}:{}),p:v.p?lname(v.p):'',b:v.b?lname(v.b):'',a:v.a||'',nar:v.nar,inter:v.inter,rnd:v.rnd,items:(v.items||[{l:'',tx:'',r:18}]).map(i=>({l:lname(i.l),tx:i.tx,r:i.r})),lines:(v.lines||[{l:'',dr:'',cr:''},{l:'',dr:'',cr:''}]).map(x=>({l:lname(x.l),dr:x.dr||'',cr:x.cr||''})),ref:v.ref,src:v.src,c:v.c,need:null,cfm:false};go('add')}
 
 /* ---------- routing / render ---------- */
-const FORMS=new Set(['add','import','ledgers','companies','rules','inv','items','sites']);
+const FORMS=new Set(['project','prov','add','import','ledgers','companies','rules','inv','items','sites']);
 function go(r){if(location.hash!=='#'+r)location.hash=r;else{R=r;render()}}
 addEventListener('hashchange',()=>{R=(location.hash||'#home').slice(1)||'home';render();scrollTo(0,0)});
 function header(){const s=$('#cosel');const cs=live(ST.co).sort((a,b)=>(a.name||'').localeCompare(b.name||''));s.innerHTML=cs.length?cs.map(c=>'<option value="'+h(c.id)+'"'+(c.id===ST.cid?' selected':'')+'>'+h(c.name)+'</option>').join('')+'<option value="__new">+ Add business</option>':'<option>No business yet</option>';
-  document.querySelectorAll('#tabs a').forEach(a=>{const r=a.dataset.r;const grp={home:['home'],book:['book'],add:['add','inv','print'],reports:['reports','ledger','gst','gstr1','stock','stockitem','sites','site','tb','pl','bs','out'],more:['more','import','ledgers','companies','rules','backup','items','gstrules']}[r];a.classList.toggle('on',grp.includes(R))})}
+  document.querySelectorAll('#tabs a').forEach(a=>{const r=a.dataset.r;const grp={home:['home'],book:['book'],add:['add','inv','print'],reports:['reports','ledger','gst','gstr1','stock','stockitem','sites','site','projects','project','pjreport','prov','tb','pl','bs','out'],more:['more','import','ledgers','companies','rules','backup','items','gstrules']}[r];a.classList.toggle('on',grp.includes(R))})}
 function bkNote(){if(ST.mode!=='local'||!live(ST.co).length)return '';const last=+lsGet('acc-bk')||0,days=Math.floor((Date.now()-last)/864e5);if(last&&days<7)return '';return '<div class="warn">Your books are kept on this phone. '+(last?'Last backup was '+days+' days ago.':'No backup yet.')+' <a href="#backup">Download a backup</a> and keep it in Drive or WhatsApp. <span class="ml">ബാക്കപ്പ് എടുക്കുക</span></div>'}
 function render(fromData){header();const ae=document.activeElement;if(fromData&&FORMS.has(R)&&ae&&ae.closest?.('#view')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(ST.cid&&!cur())ST.cid=null;fillLists();const V=$('#view');
   if(ST.mode==='boot'||(ST.mode==='db'&&!ST.loaded)){V.innerHTML='<div class="load">Opening your books…<br><span class="ml">തുറക്കുന്നു…</span>'+(ST.slow?'<p>This is taking longer than usual. Check your internet connection.</p>'+(ST.mode==='boot'?'<p><button data-act="goLocal">Use on this phone only</button></p><p class="note">Entries made this way stay in this phone’s browser and don’t sync.</p>':''):'')+'</div>';return}
@@ -348,7 +348,7 @@ function saveF(again){const f=F,t=f.t,need=[];const idOf=(name,g)=>{const L=byNa
 function rememberB(f){if(f.b)lsSet('acc-lastb-'+ST.cid,f.b)}
 function createNeed(){const pt={};F.need.forEach((n,i)=>{const op=r2(num($('#n_op'+i)?.value)),opt=$('#n_opt'+i)?.value||'Dr';const sg=F.pgst&&n.name.toLowerCase()===String(F.p).trim().toLowerCase()?F.pgst:'';pt[nid('l')]={n:n.name,g:n.g,gst:sg,st:sg.slice(0,2),op,opt,sys:''}});saveCo(ST.cid,{ledgers:pt});F.need=null;toast('Ledgers created');saveF(false)}
 
-VIEWS.reports=()=>'<h1>Reports</h1><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+[['ledger','Ledger','ലെഡ്ജർ'],['cbbook','Cash & bank book','ക്യാഷ് / ബാങ്ക് ബുക്ക്'],['gst','GST summary','ജിഎസ്ടി'],['gstr1','GSTR-1 & JSON','ജിഎസ്ടിആർ-1'],...(cur()?.invt==='on'?[['stock','Stock summary','സ്റ്റോക്ക്']]:[]),...(cur()?.sites==='on'?[['sites','Site report','സൈറ്റ്']]:[]),['tb','Trial balance','ട്രയൽ ബാലൻസ്'],['pl','Profit & loss','ലാഭ-നഷ്ടം'],['bs','Balance sheet','ബാലൻസ് ഷീറ്റ്'],['out','Outstanding','കിട്ടാനും കൊടുക്കാനും'],['xl','Export to Excel','എക്സൽ']].map(([r,n,m])=>'<button class="act" '+(r==='xl'?'data-act="xlAll"':r==='cbbook'?'data-act="cbBook"':'data-go="'+r+'"')+'>'+n+'<small class="ml">'+m+'</small></button>').join('')+'</div>';
+VIEWS.reports=()=>'<h1>Reports</h1><div class="acts" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+[['ledger','Ledger','ലെഡ്ജർ'],['cbbook','Cash & bank book','ക്യാഷ് / ബാങ്ക് ബുക്ക്'],['gst','GST summary','ജിഎസ്ടി'],['gstr1','GSTR-1 & JSON','ജിഎസ്ടിആർ-1'],...(cur()?.invt==='on'?[['stock','Stock summary','സ്റ്റോക്ക്']]:[]),...(cur()?.sites==='on'?[['sites','Site report','സൈറ്റ്']]:[]),...(ADMIN?[['projects','Project report','പ്രോജക്ട് റിപ്പോർട്ട്'],['prov','Provisional balance sheet','പ്രൊവിഷണൽ']]:[]),['tb','Trial balance','ട്രയൽ ബാലൻസ്'],['pl','Profit & loss','ലാഭ-നഷ്ടം'],['bs','Balance sheet','ബാലൻസ് ഷീറ്റ്'],['out','Outstanding','കിട്ടാനും കൊടുക്കാനും'],['xl','Export to Excel','എക്സൽ']].map(([r,n,m])=>'<button class="act" '+(r==='xl'?'data-act="xlAll"':r==='cbbook'?'data-act="cbBook"':'data-go="'+r+'"')+'>'+n+'<small class="ml">'+m+'</small></button>').join('')+'</div>';
 const copyBtn=id=>'<button class="sm" data-act="copyT" data-id="'+id+'">Copy table</button>';
 function periodBar(){return '<div class="row"><div><label for="p_from">From</label><input type="date" id="p_from" data-p="from" value="'+h(P.from)+'"></div><div><label for="p_to">To</label><input type="date" id="p_to" data-p="to" value="'+h(P.to)+'"></div></div><div class="chips" style="margin-top:6px">'+[['m0','This month'],['m1','Last month'],['fy','This year'],['pfy','Last year']].map(([k,n])=>'<button class="chip" data-act="per" data-k="'+k+'">'+n+'</button>').join('')+'</div>'}
 VIEWS.ledger=()=>{const l=ledgers().find(x=>x.id===P.lg);let x='<h1>Ledger <span class="ml">ലെഡ്ജർ</span></h1><label for="p_lg">Ledger</label><input id="p_lg" list="dl-all" value="'+h(l?l.n:'')+'" autocomplete="off" placeholder="Type a ledger name">'+periodBar();
@@ -615,6 +615,93 @@ async function tallyXl(){const c=cur();if(!c)return;try{await loadX()}catch(e){r
   add('Vouchers',rows);
   const arr=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveFile(safeN(c.name)+'-tally-'+P.from+'-to-'+P.to+'.xlsx',new Uint8Array(arr))}
 
+/* ---------- owner-only tools (project report) ---------- */
+// Only SHABIL's Google account sees these tools. The address is kept as a SHA-256 hash, so it isn't written in this public code.
+const OWNH='4cb0fecb4787f4e72d914ca54f9c05b48a2fc84c964917fec6c1efc8a0055c94';let ADMIN=false,PRJ={},unsubP=null;
+async function adminCheck(){ADMIN=false;PRJ={};unsubP?.();unsubP=null;if(!EMAIL||!DB||!crypto?.subtle)return;
+  const hx=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(EMAIL)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(hx!==OWNH)return;ADMIN=true;
+  unsubP=DB.collection('private').doc(UID).collection('prj').onSnapshot(q=>{PRJ={};q.forEach(d=>PRJ[d.id]=d.data());if(/^(projects)$/.test(R))render()},e=>console.warn('prj',e.code));render()}
+const pjRef=id=>DB.collection('private').doc(UID).collection('prj').doc(id);
+/* ---------- project report (bank loan) and provisional balance sheet ---------- */
+const PJF=[ // [key, label, default, section]
+  ['name','Project / unit name','','Project'],['purpose','Purpose of loan','Setting up a new unit','Project'],['scheme','Scheme / bank','','Project'],['fy','First year of operation (FY starting April)',String(+fyStart(today()).slice(0,4)+1),'Project'],['years','Years to project','5','Project'],
+  ['land','Land ₹','0','Project cost'],['bldg','Building / civil work ₹','0','Project cost'],['mach','Plant & machinery ₹','0','Project cost'],['furn','Furniture, equipment & others ₹','0','Project cost'],['preop','Pre-operative & preliminary expenses ₹','0','Project cost'],['wc','Working capital requirement ₹','0','Project cost'],
+  ['own','Own contribution (promoter) ₹','0','Means of finance'],['subsidy','Subsidy (e.g. PMEGP margin money) ₹','0','Means of finance'],['tl','Term loan ₹','0','Means of finance'],['wcl','Working capital loan (CC / OD) ₹','0','Means of finance'],
+  ['tlr','Term loan interest %','10.5','Loan terms'],['tlm','Term loan period, months (incl. moratorium)','84','Loan terms'],['mor','Moratorium, months','6','Loan terms'],['wcr','Working capital interest %','11','Loan terms'],
+  ['s1','Sales in year 1 ₹','0','Sales and costs'],['sg','Sales growth per year %','10','Sales and costs'],['rm','Raw material / purchases, % of sales','60','Sales and costs'],['pow','Power & fuel, year 1 ₹','0','Sales and costs'],['wag','Wages, year 1 ₹','0','Sales and costs'],['sal','Salary, year 1 ₹','0','Sales and costs'],['rent','Rent, year 1 ₹','0','Sales and costs'],['oth','Repairs, insurance & other expenses, year 1 ₹','0','Sales and costs'],['sell','Selling & admin, % of sales','2','Sales and costs'],['cg','Cost growth per year %','5','Sales and costs'],
+  ['dB','Depreciation: building % (WDV)','10','Depreciation, tax, drawings'],['dM','Depreciation: plant & machinery % (WDV)','15','Depreciation, tax, drawings'],['dF','Depreciation: furniture & others % (WDV)','10','Depreciation, tax, drawings'],['tax','Income tax % of profit','0','Depreciation, tax, drawings'],['draw','Drawings per year ₹','0','Depreciation, tax, drawings']];
+const pjNew=()=>Object.fromEntries(PJF.map(([k,,d])=>[k,d]));
+const pjList=()=>Object.entries(PRJ).filter(([,p])=>p&&p.cid===ST.cid).map(([id,p])=>({...p,id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const fyL=y=>y+'-'+String((y+1)%100).padStart(2,'0');
+function pjCalc(p){const n=Math.max(1,Math.min(10,Math.round(num(p.years))||5)),Y0=Math.round(num(p.fy))||+fyStart(today()).slice(0,4),g=x=>num(p[x]);
+  const cost=g('land')+g('bldg')+g('mach')+g('furn')+g('preop')+g('wc'),means=g('own')+g('subsidy')+g('tl')+g('wcl');
+  // term loan: interest on reducing balance, equal principal after the moratorium
+  const L=g('tl'),N=Math.max(1,Math.round(g('tlm'))),M=Math.min(N-1,Math.max(0,Math.round(g('mor')))),inst=L/(N-M),mr=g('tlr')/1200;let bal=L;const ly=[];
+  for(let y=0;y<n;y++){let int=0,pr=0;const ob=bal;for(let m=0;m<12;m++){const k=y*12+m;if(k>=N||bal<=0.005)break;int+=bal*mr;if(k>=M){const x=Math.min(inst,bal);pr+=x;bal-=x}}ly.push({ob:r2(ob),int:r2(int),pr:r2(pr),cb:r2(Math.max(0,bal))})}
+  // depreciation, WDV, full year
+  const fa={B:g('bldg'),M:g('mach'),F:g('furn')},dr={B:g('dB'),M:g('dM'),F:g('dF')},dep=[],nfa=[];let pre=g('preop');const pwo=pre/5;
+  for(let y=0;y<n;y++){let d=0;for(const k of 'BMF'){const x=fa[k]*dr[k]/100;fa[k]-=x;d+=x}dep.push(r2(d));nfa.push(r2(g('land')+fa.B+fa.M+fa.F))}
+  const yrs=[];let cap=g('own')+g('subsidy'),cash=means-cost,wcPrev=g('wc');
+  for(let y=0;y<n;y++){const sales=g('s1')*Math.pow(1+g('sg')/100,y),cf=Math.pow(1+g('cg')/100,y);
+    const rm=sales*g('rm')/100,pow=g('pow')*cf,wag=g('wag')*cf,sal=g('sal')*cf,rent=g('rent')*cf,oth=g('oth')*cf,sell=sales*g('sell')/100;
+    const opx=rm+pow+wag+sal+rent+oth+sell,ebitda=sales-opx,itl=ly[y].int,iwc=g('wcl')*g('wcr')/100,w=y<5?Math.min(pwo,pre):0;pre-=w;
+    const pbt=ebitda-itl-iwc-dep[y]-w,tax=pbt>0?pbt*g('tax')/100:0,pat=pbt-tax,draw=g('draw');
+    const wcA=g('s1')?g('wc')*sales/g('s1'):g('wc'),dwc=y?wcA-wcPrev:0;wcPrev=wcA;
+    cash+=pat+dep[y]+w-ly[y].pr-draw-dwc;cap+=pat-draw;
+    const cl=g('wcl'),ca=wcA+cash,tl=ly[y].cb,assets=nfa[y]+pre+ca,liab=cap+tl+cl;
+    // break-even: power, raw material and selling vary with sales; the rest is fixed
+    const varc=rm+pow+sell,fixed=wag+sal+rent+oth+itl+iwc+dep[y]+w,cm=sales?1-varc/sales:0,bep=cm>0?fixed/cm:0;
+    const ds=ly[y].int+ly[y].pr,dscr=ds?(pat+dep[y]+w+ly[y].int)/ds:null;
+    yrs.push({fy:fyL(Y0+y),sales,rm,pow,wag,sal,rent,oth,sell,opx,ebitda,itl,iwc,dep:dep[y],pwo:w,pbt,tax,pat,draw,cap,tl,cl,nfa:nfa[y],pre,wcA,cash,ca,assets,liab,dscr,bep,bepp:sales?bep/sales*100:0,np:sales?pat/sales*100:0,cr:cl?ca/cl:null,de:cap?tl/cap:null,prin:ly[y].pr,dwc})}
+  const dl=yrs.filter(x=>x.dscr!=null),avg=dl.length?dl.reduce((a,x)=>a+x.dscr,0)/dl.length:null;
+  return {n,Y0,cost,means,ly,yrs,avgDscr:avg,minDscr:dl.length?Math.min(...dl.map(x=>x.dscr)):null}}
+function pjFill(p){// year-1 figures from the last 12 months of the books
+  const to=today(),d=new Date(to+'T00:00:00Z');d.setUTCFullYear(d.getUTCFullYear()-1);const from=d.toISOString().slice(0,10);const pl=plCalc(from,to);
+  const s=-pl.sales.t;if(!s)return toast('No sales in the last 12 months to copy',1);const pick=re=>r2(pl.ie.ls.concat(pl.pur.ls).filter(([l])=>re.test(l.n)).reduce((a,[,v])=>a+v,0));
+  const purch=r2(pl.pur.ls.filter(([l])=>l.g==='Purchase Accounts').reduce((a,[,v])=>a+v,0));
+  Object.assign(p,{s1:String(r2(s)),rm:String(r2(purch/s*100)),wag:String(pick(/wage|labour/i)),sal:String(pick(/salar/i)),rent:String(pick(/rent/i)),pow:String(pick(/electric|power|fuel/i))});
+  const known=+p.wag+ +p.sal+ +p.rent+ +p.pow;p.oth=String(r2(Math.max(0,pl.ie.t+pl.pur.t-purch-known)));toast('Year 1 filled from the last 12 months of books')}
+const f0=n=>Math.round(n).toLocaleString('en-IN');
+function pjTables(p,k){const Y=k.yrs,hd='<tr><th>Particulars</th>'+Y.map(y=>'<th class="n">'+y.fy+'</th>').join('')+'</tr>',row=(n,f,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+n+'</td>'+Y.map(y=>'<td class="n">'+f(y)+'</td>').join('')+'</tr>',t=(id,title,body)=>'<h3>'+title+'</h3><div class="scroll"><table class="itab" id="'+id+'"><thead>'+hd+'</thead><tbody>'+body+'</tbody></table></div>';
+  const c=(x)=>x==null?'–':x.toFixed(2);
+  return t('pj_pl','Projected profit & loss',row('Sales',y=>f0(y.sales),'grp')+row('Raw material / purchases',y=>f0(y.rm))+row('Power & fuel',y=>f0(y.pow))+row('Wages',y=>f0(y.wag))+row('Salary',y=>f0(y.sal))+row('Rent',y=>f0(y.rent))+row('Repairs, insurance & other',y=>f0(y.oth))+row('Selling & admin',y=>f0(y.sell))+row('Total operating cost',y=>f0(y.opx),'grp')+row('Operating profit (EBITDA)',y=>f0(y.ebitda),'tot')+row('Interest on term loan',y=>f0(y.itl))+row('Interest on working capital',y=>f0(y.iwc))+row('Depreciation',y=>f0(y.dep))+row('Preliminary expenses written off',y=>f0(y.pwo))+row('Profit before tax',y=>f0(y.pbt),'grp')+row('Income tax',y=>f0(y.tax))+row('Net profit',y=>f0(y.pat),'tot'))+
+  t('pj_bs','Projected balance sheet',row('Capital (own + subsidy + profit − drawings)',y=>f0(y.cap))+row('Term loan',y=>f0(y.tl))+row('Working capital loan',y=>f0(y.cl))+row('Total liabilities',y=>f0(y.liab),'tot')+row('Fixed assets (net of depreciation)',y=>f0(y.nfa))+row('Preliminary expenses not written off',y=>f0(y.pre))+row('Stock, debtors and other current assets',y=>f0(y.wcA))+row('Cash and bank',y=>f0(y.cash))+row('Total assets',y=>f0(y.assets),'tot'))+
+  t('pj_cf','Cash flow',row('Net profit',y=>f0(y.pat))+row('Add: depreciation and write-off',y=>f0(y.dep+y.pwo))+row('Less: term loan repaid',y=>f0(y.prin))+row('Less: drawings',y=>f0(y.draw))+row('Less: increase in working capital',y=>f0(y.dwc))+row('Closing cash',y=>f0(y.cash),'tot'))+
+  t('pj_rp','Term loan repayment',row('Opening balance',(y,i)=>f0(k.ly[Y.indexOf(y)].ob))+row('Interest',y=>f0(y.itl))+row('Principal repaid',y=>f0(y.prin))+row('Closing balance',y=>f0(y.tl),'tot'))+
+  t('pj_rt','Key ratios',row('DSCR',y=>c(y.dscr),'grp')+row('Current ratio',y=>c(y.cr))+row('Term loan / capital (debt–equity)',y=>c(y.de))+row('Net profit %',y=>y.np.toFixed(1)+'%')+row('Break-even sales ₹',y=>f0(y.bep))+row('Break-even % of sales',y=>y.bepp.toFixed(1)+'%'))}
+VIEWS.projects=()=>{if(!ADMIN)return '<p class="note">This page is not available.</p>';const L=pjList();return '<h1>Project reports <span class="ml">പ്രോജക്ട് റിപ്പോർട്ട്</span></h1><p class="sub">Bank loan project reports with projected P&L, balance sheet, cash flow, repayment, DSCR and break-even.</p><button class="pri" data-act="pjNew" style="width:100%">+ New project report</button><div class="card list" style="margin-top:10px">'+(L.length?L.map(p=>{const k=pjCalc(p);return '<div class="it" data-act="pjOpen" data-id="'+h(p.id)+'"><div class="m"><div>'+h(p.name||'Untitled')+'</div><div>Cost ₹'+f0(k.cost)+' · Loan ₹'+f0(num(p.tl)+num(p.wcl))+(k.avgDscr!=null?' · Avg DSCR '+k.avgDscr.toFixed(2):'')+'</div></div><div class="mut">›</div></div>'}).join(''):'<p class="note">No project reports yet.</p>')+'</div><button data-go="prov" style="width:100%">Provisional balance sheet from the books ›</button>'};
+VIEWS.project=()=>{if(!ADMIN)return '<p class="note">This page is not available.</p>';const p=P.pj;if(!p)return '<p class="note">Open a report from Reports › Project report.</p>';const k=pjCalc(p),secs=[...new Set(PJF.map(f=>f[3]))];
+  let x='<h1>'+h(p.name||'New project report')+'</h1><button data-act="pjFill" style="width:100%">Fill year 1 from this business’s books</button>';
+  for(const s of secs)x+='<details'+(s==='Project'||s==='Project cost'||s==='Means of finance'?' open':'')+' class="card"><summary>'+s+'</summary>'+PJF.filter(f=>f[3]===s).map(([key,lab])=>'<label for="pj_'+key+'">'+lab+'</label><input id="pj_'+key+'" data-pj="'+key+'"'+(/₹|%|year|months|Years/.test(lab)&&!/name|Purpose|Scheme/.test(lab)?' inputmode="decimal"':'')+' value="'+h(p[key]??'')+'">').join('')+'</details>';
+  const gap=r2(k.means-k.cost);
+  x+='<div class="card" id="pj_sum">'+pjSum(k)+'</div>';
+  x+='<div class="sticky-save"><button class="pri" data-act="pjSave">Save</button><button data-act="pjView">View report</button>'+(p.id?'<button class="danger" data-act="pjDel">'+(P.cfmDel==='pj'+p.id?'Tap again to delete':'Delete')+'</button>':'')+'</div>';return x};
+function pjSum(k){const gap=r2(k.means-k.cost);return '<div class="totbox"><div><span>Project cost</span><span>₹'+f0(k.cost)+'</span></div><div><span>Means of finance</span><span>₹'+f0(k.means)+'</span></div>'+(gap?'<div class="g"><span>Difference</span><span class="neg">₹'+f0(gap)+'</span></div>':'')+(k.avgDscr!=null?'<div class="g"><span>Average DSCR</span><span class="'+(k.avgDscr<1.25?'neg':'pos')+'">'+k.avgDscr.toFixed(2)+'</span></div><div><span>Lowest DSCR</span><span>'+k.minDscr.toFixed(2)+'</span></div>':'')+'</div>'+(gap?'<p class="warnmsg">Means of finance should equal the project cost.</p>':'')+(k.avgDscr!=null&&k.avgDscr<1.25?'<p class="warnmsg">Banks usually want an average DSCR of 1.25 or more.</p>':'')}
+VIEWS.pjreport=()=>{if(!ADMIN)return '<p class="note">This page is not available.</p>';const p=P.pj;if(!p)return '<p class="note">Report not found.</p>';const k=pjCalc(p),c=cur(),I=c.inv||{};const kv=(a)=>'<table class="itab"><tbody>'+a.map(([n,v,cls])=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+n+'</td><td class="n">'+v+'</td></tr>').join('')+'</tbody></table>';
+  return '<div class="row noprint" style="margin-bottom:10px"><button class="pri" data-act="printNow">Print / save PDF</button><button data-act="pjXl">Excel</button><button data-act="pjBack">Edit inputs</button></div><div class="sheet">'+
+  '<div style="text-align:center">'+(I.logo?'<img src="'+I.logo+'" alt="Logo" style="max-height:60px">':'')+'<h2 style="margin:4px 0">PROJECT REPORT</h2><div style="font-size:15px;font-weight:600">'+h(p.name||c.name)+'</div><div>'+h(c.name)+(c.gst?' · GSTIN '+h(c.gst):'')+'</div>'+(I.addr?'<div style="white-space:pre-line">'+h(I.addr)+'</div>':'')+'<div>'+h(p.purpose||'')+(p.scheme?' · '+h(p.scheme):'')+'</div></div>'+
+  '<h3>Cost of project</h3>'+kv([['Land',f0(num(p.land))],['Building / civil work',f0(num(p.bldg))],['Plant & machinery',f0(num(p.mach))],['Furniture, equipment & others',f0(num(p.furn))],['Pre-operative & preliminary expenses',f0(num(p.preop))],['Working capital requirement',f0(num(p.wc))],['Total',f0(k.cost),'tot']])+
+  '<h3>Means of finance</h3>'+kv([['Own contribution',f0(num(p.own))],['Subsidy',f0(num(p.subsidy))],['Term loan ('+num(p.tlr)+'%, '+num(p.tlm)+' months incl. '+num(p.mor)+' moratorium)',f0(num(p.tl))],['Working capital loan ('+num(p.wcr)+'%)',f0(num(p.wcl))],['Total',f0(k.means),'tot']])+
+  pjTables(p,k)+'<h3>Summary</h3>'+kv([['Average DSCR',k.avgDscr!=null?k.avgDscr.toFixed(2):'–'],['Lowest DSCR',k.minDscr!=null?k.minDscr.toFixed(2):'–'],['Year 1 break-even',k.yrs[0].bepp.toFixed(1)+'% of sales']])+
+  '<p style="font-size:11px;margin-top:10px">Assumptions: sales grow '+num(p.sg)+'% a year and costs '+num(p.cg)+'% a year; raw material '+num(p.rm)+'% of sales; depreciation on written-down value (building '+num(p.dB)+'%, machinery '+num(p.dM)+'%, others '+num(p.dF)+'%); preliminary expenses written off over 5 years; term loan repaid in equal monthly instalments after the moratorium.</p>'+
+  '<div style="display:flex;justify-content:space-between;margin-top:30px;font-size:12px"><div>Prepared by</div><div>For '+h(c.name)+'<br><br>Proprietor / Partner</div></div></div>'};
+async function pjXl(){const p=P.pj,k=pjCalc(p);try{await loadX()}catch(e){return toast('Could not load the Excel writer. Connect to the internet once and try again.',1)}
+  const wb=XLSX.utils.book_new();for(const [id,n] of [['pj_pl','P&L'],['pj_bs','Balance Sheet'],['pj_cf','Cash Flow'],['pj_rp','Repayment'],['pj_rt','Ratios']]){const t=document.getElementById(id);if(t)XLSX.utils.book_append_sheet(wb,XLSX.utils.table_to_sheet(t,{raw:false}),n)}
+  saveFile(safeN(p.name||'project')+'-project-report.xlsx',new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})))}
+// provisional balance sheet: books to date, profit estimated for the rest of the year
+VIEWS.prov=()=>{if(!ADMIN)return '<p class="note">This page is not available.</p>';const c=cur(),to=P.asOn||today(),fs=fyStart(to),fe=(+fs.slice(0,4)+1)+'-03-31',m=Math.max(1,(+to.slice(0,4)-+fs.slice(0,4))*12+(+to.slice(5,7)-4)+1),f=P.provF??r2(12/m);
+  const p=plCalc(fs,to),bm=bal(to,null),est=r2((p.np)*(f-1));
+  const side=nat=>{const out=[];let t=0;for(const [g,n] of GROUPS){if(n!==nat)continue;const ls=ledgers().filter(l=>l.g===g&&bm[l.id].cl);if(!ls.length)continue;const s=nat==='A'?1:-1;let gt=0;ls.forEach(l=>gt+=s*bm[l.id].cl);out.push([g,r2(gt)]);t+=gt}return {out,t:r2(t)}};
+  const Lb=side('L'),A=side('A'),pl0=plCalc('0000-01-01',to),npAll=pl0.np,cs=pl0.cs;
+  const tr=(a)=>a.map(([n,v,cls])=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+h(n)+'</td><td class="n">'+fm(v)+'</td></tr>').join('');
+  return '<h1>Provisional balance sheet <span class="ml">പ്രൊവിഷണൽ</span></h1><p class="sub">Books up to the date below, with profit for the rest of the year ('+dfmt(fs)+' to '+dfmt(fe)+') estimated at the same pace. For bank and loan use; mark it “provisional”.</p>'+
+  '<div class="row"><div><label for="pv_as">Books up to</label><input type="date" id="pv_as" data-p="asOn" value="'+h(to)+'"></div><div><label for="pv_f">Full-year multiple of profit so far</label><input id="pv_f" data-pv="1" inputmode="decimal" value="'+h(f)+'"></div></div><p class="note">'+m+' months done, so the default multiple is 12 ÷ '+m+' = '+r2(12/m)+'. Change it if the rest of the year will be different.</p>'+
+  '<div class="noprint row" style="margin:8px 0"><button class="pri" data-act="printNow">Print / save PDF</button>'+copyBtn('t_prov')+'</div><div class="sheet"><div style="text-align:center"><b>'+h(c.name)+'</b><br>Provisional balance sheet as on '+dfmt(fe)+' (estimated)</div>'+
+  '<table class="itab" id="t_prov"><tbody><tr><th>Liabilities</th><th class="n">₹</th></tr>'+tr(Lb.out)+tr([['Profit & loss account (books to date)',npAll],['Add: estimated profit for rest of year',est],['Total',r2(Lb.t+npAll+est),'tot']])+
+  '<tr><th>Assets</th><th class="n">₹</th></tr>'+tr(A.out)+tr([...(cs?[['Closing stock',cs]]:[]),['Add: estimated cash from rest-of-year profit',est],['Total',r2(A.t+cs+est),'tot']])+'</tbody></table>'+
+  '<h3>Profit & loss for the year (estimated)</h3><table class="itab"><tbody>'+tr([['Sales (to date ₹'+fm(-p.sales.t)+')',r2(-p.sales.t*f)],['Gross profit',r2(p.gp*f)],['Net profit',r2(p.np*f),'tot']])+'</tbody></table></div>'};
+
 /* ---------- sites / projects ---------- */
 const sitesOn=()=>cur()?.sites==='on';
 const siteList=()=>Object.entries(cur()?.site||{}).filter(([,s])=>s).map(([id,s])=>({...s,id})).sort((a,b)=>(a.done-b.done)||a.n.localeCompare(b.n));
@@ -830,7 +917,13 @@ const ACT={
   addRule(){const k=$('#r_k').value.trim(),l=byName($('#r_l').value);if(!k)return toast('Enter the words to look for',1);if(!l)return toast('Pick an existing ledger',1);saveCo(ST.cid,{rules:{[nid('r')]:{k,l:l.id}}});toast('Rule added');render()},
   delRule(el){saveCo(ST.cid,{rules:{[el.dataset.id]:null}});render()},
   impFill(){const n=$('#im_all').value.trim();if(!n)return;IMP.rows.forEach(r=>{if(!r.dup&&!r.l.trim()){r.l=n;r.man=true}});render()},
-  impRules(){impSuggest(false);render()},gstr1Dl,tallyXml,tallyXl,addCommon(){const L=btLedgers(btOf(cur()),cur().ledgers,true);saveCo(ST.cid,{ledgers:L});toast(Object.keys(L).length+' ledgers added');render()},siteNew(){P.edS={};render()},siteEdit(el){P.edS={...cur().site[el.dataset.id],id:el.dataset.id};go('sites')},siteCancel(){P.edS=null;render()},siteOpen(el){P.so=el.dataset.id;go('site')},siteSave(){const n=$('#s_n').value.trim();if(!n)return toast('Enter the site name',1);const id=P.edS?.id||nid('s');saveCo(ST.cid,{site:{[id]:{n,cl:$('#s_cl').value.trim(),loc:$('#s_loc').value.trim(),cv:r2(num($('#s_cv').value)),sd:$('#s_sd').value,done:$('#s_dn').checked}}});P.edS=null;toast('Site saved');render()},fMode(el){F.mode=el.dataset.m;if(F.mode==='item'){if(!F.sl)F.sl=[newSL()];if(!F.il)F.il=F.items[0]?.l||(isOut(F.t)?inGroups('Sales Accounts')[0]?.n:inGroups('Purchase Accounts')[0]?.n)||'';syncSL()}renderView()},slAdd(){F.sl.push(newSL());renderView()},slDel(el){F.sl.splice(+el.dataset.i,1);syncSL();renderView()},stkItem(el){P.si=el.dataset.n;go('stockitem')},billPw(){const pw=$('#bl_pw')?.value||'';if(!pw||!BILLF)return toast('Enter the password',1);billFile(BILLF,pw)},billX(){if(F)F.bill=null;render()},
+  impRules(){impSuggest(false);render()},gstr1Dl,tallyXml,tallyXl,pjXl,printNow(){window.print()},
+  pjNew(){P.pj={...pjNew(),cid:ST.cid};go('project')},pjOpen(el){P.pj={...PRJ[el.dataset.id],id:el.dataset.id};go('project')},pjBack(){go('project')},pjView(){go('pjreport')},
+  pjFill(){pjFill(P.pj);render()},
+  pjSave(){const p=P.pj;if(!String(p.name||'').trim())return toast('Enter the project name',1);const id=p.id||nid('pj');p.id=id;const {id:_,...o}=p;o.cid=ST.cid;o.updated=Date.now();PRJ[id]=o;
+    pjRef(id).set(o).then(()=>toast('Saved')).catch(e=>toast('Could not save: '+(e.code==='permission-denied'?'the Firestore rules need the new “private” section':e.message),1));render()},
+  pjDel(){const p=P.pj;if(P.cfmDel!=='pj'+p.id){P.cfmDel='pj'+p.id;return render()}P.cfmDel='';delete PRJ[p.id];pjRef(p.id).delete().catch(()=>{});P.pj=null;toast('Deleted');go('projects')},
+  addCommon(){const L=btLedgers(btOf(cur()),cur().ledgers,true);saveCo(ST.cid,{ledgers:L});toast(Object.keys(L).length+' ledgers added');render()},siteNew(){P.edS={};render()},siteEdit(el){P.edS={...cur().site[el.dataset.id],id:el.dataset.id};go('sites')},siteCancel(){P.edS=null;render()},siteOpen(el){P.so=el.dataset.id;go('site')},siteSave(){const n=$('#s_n').value.trim();if(!n)return toast('Enter the site name',1);const id=P.edS?.id||nid('s');saveCo(ST.cid,{site:{[id]:{n,cl:$('#s_cl').value.trim(),loc:$('#s_loc').value.trim(),cv:r2(num($('#s_cv').value)),sd:$('#s_sd').value,done:$('#s_dn').checked}}});P.edS=null;toast('Site saved');render()},fMode(el){F.mode=el.dataset.m;if(F.mode==='item'){if(!F.sl)F.sl=[newSL()];if(!F.il)F.il=F.items[0]?.l||(isOut(F.t)?inGroups('Sales Accounts')[0]?.n:inGroups('Purchase Accounts')[0]?.n)||'';syncSL()}renderView()},slAdd(){F.sl.push(newSL());renderView()},slDel(el){F.sl.splice(+el.dataset.i,1);syncSL();renderView()},stkItem(el){P.si=el.dataset.n;go('stockitem')},billPw(){const pw=$('#bl_pw')?.value||'';if(!pw||!BILLF)return toast('Enter the password',1);billFile(BILLF,pw)},billX(){if(F)F.bill=null;render()},
   impPw(){const pw=$('#im_pw')?.value||'';if(!pw||!PDFF)return toast('Enter the password',1);impPdf(PDFF,pw)},impPost,impClear(){IMP=null;render()},
   xlAll(){xlAll()},bkSave
 };
@@ -846,6 +939,7 @@ let qT;
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.f&&F){F[d.f]=t.type==='checkbox'?t.checked:t.value;if(d.f==='inter'||d.f==='rnd'){const x=$('#tot');if(x)x.innerHTML=totHTML()}if(d.f==='on'&&(F.t==='N'||F.t==='D')){const o=allV().find(v=>v.t===(F.t==='N'?'S':'P')&&String(v.no)===t.value.trim());if(o){fromOrig(o);renderView();return}}
     if(d.f==='p'&&isG(F.t)&&byName(t.value)){autoInter();const c=$('#f_inter');if(c)c.checked=F.inter;const x=$('#tot');if(x)x.innerHTML=totHTML()}return}
+  if(d.pj&&P.pj){P.pj[d.pj]=t.value;const x=$('#pj_sum');if(x)x.innerHTML=pjSum(pjCalc(P.pj));return}
   if(d.sl!=null&&F){F.sl[+d.sl][d.k]=t.value;syncSL();const x=$('#tot');if(x)x.innerHTML=totHTML();const a=$('#sl_amt'+d.sl);if(a)a.textContent=slNote(F.sl[+d.sl]);return}
   if(t.id==='f_il'&&F){F.il=t.value;syncSL();return}
   if(d.i!=null&&F){F.items[+d.i][d.k]=t.value;const x=$('#tot');if(x)x.innerHTML=totHTML();return}
@@ -866,6 +960,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(t.id==='bk_in'&&t.files[0]){bkLoad(t.files[0]);return}
   if(t.id==='c_lg'&&t.files[0]){logoFile(t.files[0]);return}
   if(d.sl!=null&&d.k==='n'&&F){const it=itemBy(t.value),l=F.sl[+d.sl];if(it){l.hsn=it.hsn||l.hsn;l.unit=it.unit||l.unit;l.r=it.gst??l.r;if(!num(l.rate))l.rate=String(isOut(F.t)?(it.rate||''):(it.lp||it.or||''));syncSL();renderView()}return}
+  if(d.pv){P.provF=num(t.value)||null;render();return}
   if(t.id==='c_bt'){const v=t.value,iv=$('#c_iv'),si=$('#c_si'),n=$('#c_btn');if(iv)iv.value=v==='trade'?'on':(v==='acc'?'':iv.value);if(si)si.checked=v==='eng';if(n)n.textContent=BTNOTE[v];return}
   if(t.id==='f_bill'&&t.files[0]){billFile(t.files[0]);t.value='';return}
 });
@@ -895,8 +990,8 @@ async function fbBoot(){
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){console.warn('persistence',e?.code)}
   const bt=setTimeout(()=>{if(ST.mode==='boot'){ST.slow=true;render()}},10000);
   firebase.auth().onAuthStateChanged(u=>{clearTimeout(bt);FBU=u;
-    if(u&&u.email){DB=fs;UID=u.uid;EMAIL=u.email.toLowerCase();ST.mode='db';ST.loaded=false;ST.slow=false;ST.co={};ST.vb={};unsubV?.();unsubV=null;curV=null;lsSet('acc-mode','sync');render();subCompanies()}
-    else{unsubC?.();unsubV?.();unsubV=null;curV=null;DB=null;UID=null;EMAIL='';if(ST.mode==='db')ST.mode='boot';if(lsGet('acc-mode')==='local')goLocal();else{ST.mode='signin';render()}}})}
+    if(u&&u.email){DB=fs;UID=u.uid;EMAIL=u.email.toLowerCase();ST.mode='db';ST.loaded=false;ST.slow=false;ST.co={};ST.vb={};unsubV?.();unsubV=null;curV=null;lsSet('acc-mode','sync');render();subCompanies();adminCheck()}
+    else{unsubC?.();unsubV?.();unsubV=null;curV=null;DB=null;UID=null;EMAIL='';ADMIN=false;PRJ={};unsubP?.();unsubP=null;if(ST.mode==='db')ST.mode='boot';if(lsGet('acc-mode')==='local')goLocal();else{ST.mode='signin';render()}}})}
 async function signIn(){if(!window.firebase)return;const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
   try{await firebase.auth().signInWithPopup(pr)}catch(e){if(/popup-blocked|operation-not-supported/.test(e?.code||'')){try{await firebase.auth().signInWithRedirect(pr)}catch(e2){toast('Sign-in failed: '+(e2?.code||e2),1)}}else if(!/popup-closed|cancelled-popup/.test(e?.code||''))toast('Sign-in failed: '+(e?.code||e?.message||e),1)}}
 function localData(){try{const o=JSON.parse(lsGet(LSK)||'{}');return {co:o.co||{},vb:o.vb||{}}}catch(e){return {co:{},vb:{}}}}
