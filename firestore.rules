@@ -6,6 +6,11 @@ service cloud.firestore {
     function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
     function me() { return request.auth.token.email.lower(); }
 
+    // Owner-only tools (project reports): each Google account can read and write only its own private folder.
+    match /private/{uid}/{doc=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
     match /businesses/{cid} {
       allow read: if signedIn() && me() in resource.data.members;
       allow create: if signedIn()
