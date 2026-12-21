@@ -173,13 +173,42 @@ button,.btn,input,select,textarea{border-radius:12px}
 .irow.ng{grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) 40px}
 .vbtn{width:52px;height:52px;min-height:0;border-radius:50%;padding:0;background:var(--grad);border:0;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 12px #4338ca44}.vbtn svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}.vbtn.on{animation:vp 1s infinite}@keyframes vp{50%{box-shadow:0 0 0 10px #14b8a633}}
 tr.sgrow td{font-weight:600;cursor:pointer;background:light-dark(#f0fdfa,#132a2a)}
+
+/* ---------- desktop layout ---------- */
+.side,.keys{display:none}
+@media(min-width:1100px){
+body{padding:0 220px 24px 236px;font-size:15px}
+header{position:fixed;inset:0 auto 0 0;width:236px;overflow-y:auto;padding:0;box-shadow:2px 0 14px #0f172a22;z-index:7}
+header .bar{flex-direction:column;align-items:stretch;padding:16px 14px 6px;gap:12px}
+#cosel{font-size:14px;min-height:38px}
+.side{display:block;padding:4px 10px 20px}
+.side .sg{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#ffffffa0;margin:14px 8px 4px;font-weight:600}
+.side a{display:flex;align-items:center;gap:10px;color:#eef2ff;text-decoration:none;font-size:14px;padding:7px 10px;border-radius:10px;min-height:36px}
+.side a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.side a:hover{background:#ffffff1f}.side a.on{background:#fff;color:#0f766e;font-weight:600}
+.tabs{display:none}
+main{max-width:1120px;padding:22px 28px}
+.sticky-save{bottom:0}
+.toast{bottom:24px}
+.keys{display:block;position:fixed;inset:0 0 0 auto;width:220px;overflow-y:auto;background:var(--card);border-left:1px solid var(--line);padding:14px 10px;z-index:6}
+.keys .kh{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600;margin:2px 6px 8px}
+.kb{display:flex;width:100%;align-items:center;gap:8px;min-height:32px;padding:4px 6px;border:0;border-radius:8px;background:none;font-size:13px;text-align:start;font-weight:400}
+.kb:hover{background:var(--fld)}
+.kb kbd{font:600 11px/1 ui-monospace,monospace;background:var(--fld);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:4px 5px;min-width:52px;text-align:center;color:var(--acc2)}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles{grid-template-columns:repeat(8,minmax(0,1fr))}
+.tiles.t3{grid-template-columns:repeat(4,minmax(0,1fr))}
+h1{font-size:28px}
+}
+@media(min-width:1100px) and (max-width:1350px){body{padding-right:24px}.keys{display:none}}
+@media print{.side,.keys{display:none!important}body{padding:0!important}header{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="bar"><span class="logo"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#fff" fill-opacity=".18"/><path d="M34 34H84L38 86H86" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="30" r="7" fill="#FCD34D"/></svg>Zerobal</span><select id="cosel" aria-label="Business"></select></div></header>
+<header><div class="bar"><span class="logo"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#fff" fill-opacity=".18"/><path d="M34 34H84L38 86H86" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="30" r="7" fill="#FCD34D"/></svg>Zerobal</span><select id="cosel" aria-label="Business"></select></div><nav class="side" id="side" aria-label="Menu"><div class="sg">Main</div><a href="#home" data-side="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</a><a href="#book" data-side="book"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 10h8M8 14h8"/></svg>Day book</a><div class="sg">Vouchers</div><a href="#add" data-act="newV" data-t="S" data-side="vS"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>Sales</a><a href="#add" data-act="newV" data-t="P" data-side="vP"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11h11.3L21 7H6.2"/></svg>Purchase</a><a href="#add" data-act="newV" data-t="R" data-side="vR"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Receipt</a><a href="#add" data-act="newV" data-t="Y" data-side="vY"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M4 4h16"/></svg>Payment</a><a href="#add" data-act="newV" data-t="J" data-side="vJ"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal</a><a href="#add" data-act="newV" data-t="C" data-side="vC"><svg viewBox="0 0 24 24"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>Contra</a><a href="#inv" data-act="invNew" data-side="inv"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h7"/></svg>GST invoice</a><a href="#import" data-side="import"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M19 10v8M3 20h18"/></svg>Bank import</a><div class="sg">Reports</div><a href="#reports" data-side="reports"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>All reports</a><a href="#tb" data-side="tb"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14"/></svg>Trial balance</a><a href="#pl" data-side="pl"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg>Profit & loss</a><a href="#bs" data-side="bs"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>Balance sheet</a><a href="#gst" data-side="gst"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>GST summary</a><a href="#gstr1" data-side="gstr1"><svg viewBox="0 0 24 24"><path d="M8 4c-2 0-2 8-4 8 2 0 2 8 4 8M16 4c2 0 2 8 4 8-2 0-2 8-4 8"/></svg>GSTR-1</a><a href="#tds" data-side="tds"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>TDS</a><a href="#out" data-side="out"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Outstanding</a><div class="sg">Masters</div><a href="#ledgers" data-side="ledgers"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10"/></svg>Ledgers</a><a href="#items" data-side="items"><svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/></svg>Items</a><a href="#companies" data-side="companies"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12"/></svg>Businesses</a><a href="#backup" data-side="backup"><svg viewBox="0 0 24 24"><path d="M12 11v7M9 14l3-3 3 3M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8"/></svg>Backup & Tally</a><a href="#more" data-side="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</a></nav></header>
 <main id="view"><div class="load">Opening your books…<br><span class="ml">തുറക്കുന്നു…</span></div></main>
-<nav class="tabs" id="tabs">
+<aside class="keys" id="keys" aria-label="Keyboard shortcuts"><div class="kh">Shortcuts</div><button class="kb" data-key="Alt+S"><kbd>Alt+S</kbd><span>Sales</span></button><button class="kb" data-key="Alt+P"><kbd>Alt+P</kbd><span>Purchase</span></button><button class="kb" data-key="Alt+R"><kbd>Alt+R</kbd><span>Receipt</span></button><button class="kb" data-key="Alt+Y"><kbd>Alt+Y</kbd><span>Payment</span></button><button class="kb" data-key="Alt+J"><kbd>Alt+J</kbd><span>Journal</span></button><button class="kb" data-key="Alt+C"><kbd>Alt+C</kbd><span>Contra</span></button><button class="kb" data-key="Alt+N"><kbd>Alt+N</kbd><span>Credit note</span></button><button class="kb" data-key="Alt+D"><kbd>Alt+D</kbd><span>Debit note</span></button><button class="kb" data-key="Alt+I"><kbd>Alt+I</kbd><span>GST invoice</span></button><button class="kb" data-key="Alt+B"><kbd>Alt+B</kbd><span>Bank import</span></button><button class="kb" data-key="Alt+H"><kbd>Alt+H</kbd><span>Home</span></button><button class="kb" data-key="Alt+K"><kbd>Alt+K</kbd><span>Day book</span></button><button class="kb" data-key="Alt+L"><kbd>Alt+L</kbd><span>Ledgers</span></button><button class="kb" data-key="Alt+T"><kbd>Alt+T</kbd><span>Trial balance</span></button><button class="kb" data-key="Alt+F"><kbd>Alt+F</kbd><span>Profit & loss</span></button><button class="kb" data-key="Alt+A"><kbd>Alt+A</kbd><span>Balance sheet</span></button><button class="kb" data-key="Alt+G"><kbd>Alt+G</kbd><span>GST summary</span></button><button class="kb" data-key="Alt+X"><kbd>Alt+X</kbd><span>TDS</span></button><button class="kb" data-key="Alt+V"><kbd>Alt+V</kbd><span>Voice entry</span></button><button class="kb" data-key="Ctrl+S"><kbd>Ctrl+S</kbd><span>Save entry</span></button><button class="kb" data-key="Ctrl+Shift+S"><kbd>Ctrl+⇧+S</kbd><span>Save & new</span></button><button class="kb" data-key="Esc"><kbd>Esc</kbd><span>Back</span></button></aside><nav class="tabs" id="tabs">
 <a href="#home" data-r="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Home</a>
 <a href="#book" data-r="book"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Entries</a>
 <a href="#add" data-r="add" class="plus" aria-label="New entry"><span class="p"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></a>
@@ -210,7 +239,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='24';
+let toastT;const APPV='25';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -321,6 +350,7 @@ const FORMS=new Set(['project','prov','add','import','ledgers','companies','rule
 function go(r){if(location.hash!=='#'+r)location.hash=r;else{R=r;render()}}
 addEventListener('hashchange',()=>{R=(location.hash||'#home').slice(1)||'home';render();scrollTo(0,0)});
 function header(){const s=$('#cosel');const cs=live(ST.co).sort((a,b)=>(a.name||'').localeCompare(b.name||''));s.innerHTML=cs.length?cs.map(c=>'<option value="'+h(c.id)+'"'+(c.id===ST.cid?' selected':'')+'>'+h(c.name)+'</option>').join('')+'<option value="__new">+ Add business</option>':'<option>No business yet</option>';
+  document.querySelectorAll('#side a').forEach(a=>{const k=a.dataset.side;a.classList.toggle('on',k===R||(R==='add'&&F&&k==='v'+F.t)||(R==='inv'&&k==='inv'))});
   document.querySelectorAll('#tabs a').forEach(a=>{const r=a.dataset.r;const grp={home:['home'],book:['book'],add:['add','inv','print'],reports:['reports','ledger','gst','gstr1','stock','stockitem','sites','site','projects','project','pjreport','prov','tds','tb','pl','bs','out'],more:['more','import','ledgers','companies','rules','backup','items','gstrules']}[r];a.classList.toggle('on',grp.includes(R))})}
 function bkNote(){if(ST.mode!=='local'||!live(ST.co).length)return '';const last=+lsGet('acc-bk')||0,days=Math.floor((Date.now()-last)/864e5);if(last&&days<7)return '';return '<div class="warn">Your books are kept on this phone. '+(last?'Last backup was '+days+' days ago.':'No backup yet.')+' <a href="#backup">Download a backup</a> and keep it in Drive or WhatsApp. <span class="ml">ബാക്കപ്പ് എടുക്കുക</span></div>'}
 function render(fromData){header();const ae=document.activeElement;if(fromData&&FORMS.has(R)&&ae&&ae.closest?.('#view')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(ST.cid&&!cur())ST.cid=null;fillLists();const V=$('#view');
@@ -1169,6 +1199,12 @@ async function delCo(id){const bk=B(id);if(ST.mode==='db'&&!isOwner(ST.co[id])){
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!(a.tagName==='TR'&&e.target.closest('input,button,a'))){e.preventDefault();ACT[a.dataset.act](a)}});
+const KEYS={s:['newV','S'],p:['newV','P'],r:['newV','R'],y:['newV','Y'],j:['newV','J'],c:['newV','C'],n:['newV','N'],d:['newV','D'],i:['invNew'],b:['go','import'],h:['go','home'],k:['go','book'],l:['go','ledgers'],t:['go','tb'],f:['go','pl'],a:['go','bs'],g:['go','gst'],x:['go','tds'],v:['voice']};
+function runKey(k){const m=KEYS[k];if(!m)return false;if(m[0]==='go')go(m[1]);else if(m[0]==='newV')ACT.newV({dataset:{t:m[1]}});else if(m[0]==='voice'){if(R!=='add'){ACT.newV({dataset:{t:F?.t||'S'}});setTimeout(()=>ACT.voice(),300)}else ACT.voice()}else ACT[m[0]]();return true}
+document.addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey){const k=(e.code.startsWith('Key')?e.code.slice(3):e.key).toLowerCase();if(runKey(k)){e.preventDefault();return}}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(R==='add'&&F){saveF(e.shiftKey)}else if(R==='inv'&&ACT.invSave)ACT.invSave();else if(R==='ledgers'&&$('#l_n'))ACT.saveL();return}
+  if(e.key==='Escape'&&!e.target.closest('dialog')){if(document.activeElement&&document.activeElement!==document.body&&document.activeElement.matches('input,select,textarea')){document.activeElement.blur();return}if(R!=='home')history.back();return}});
+document.addEventListener('click',e=>{const b=e.target.closest('.kb');if(!b)return;const k=b.dataset.key;if(k.startsWith('Alt+'))runKey(k.slice(4).toLowerCase());else if(k==='Ctrl+S'&&R==='add'&&F)saveF(false);else if(k==='Ctrl+Shift+S'&&R==='add'&&F)saveF(true);else if(k==='Esc'&&R!=='home')history.back()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.it,tr[data-act]')){e.preventDefault();e.target.click()}});
 let qT;
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
