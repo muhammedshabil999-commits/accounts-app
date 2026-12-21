@@ -204,6 +204,31 @@ h1{font-size:28px}
 }
 @media(min-width:1100px) and (max-width:1350px){body{padding-right:24px}.keys{display:none}}
 
+
+.vhead{display:none}
+@media(min-width:1100px){
+html.cls body[data-r=add] h1{display:none}
+html.cls body[data-r=add] .chips{gap:0;border-bottom:2px solid #114a6b;margin-bottom:0;padding:0}
+html.cls body[data-r=add] .chip{border-radius:6px 6px 0 0;border:0;min-height:30px;font-size:13px;background:light-dark(#dfe8f1,#1c232c)}
+html.cls body[data-r=add] .chip.on{background:#114a6b;color:#fff}
+html.cls .card.vsheet{margin-top:0;border-radius:0 0 8px 8px;border-top:0;display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:14px;align-items:center;padding:0 16px 14px}
+html.cls .vsheet>*{grid-column:1/-1}
+html.cls .vsheet>label:not(.chk){grid-column:1;margin:6px 0;font-size:13px;font-weight:600;color:light-dark(#334155,#cbd5e1)}
+html.cls .vsheet>label:not(.chk)::after{content:" :";color:var(--mut)}
+html.cls .vsheet>label:not(.chk)+input,html.cls .vsheet>label:not(.chk)+select{grid-column:2;margin:4px 0}
+html.cls .vsheet .vhead{display:flex;gap:24px;align-items:center;margin:0 -16px 10px;padding:9px 16px;background:linear-gradient(90deg,#0b2540,#114a6b);color:#dbeafe;font-size:13px}
+html.cls .vsheet .vhead b{flex:1;color:#fff;font-size:15px;letter-spacing:.05em;text-transform:uppercase}
+html.cls .vsheet h3{margin:14px 0 6px;padding:6px 10px;background:light-dark(#e3ebf4,#1c232c);border-left:3px solid #0d9488;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+html.cls .vsheet .irow,html.cls .vsheet .jrow{margin:0;padding:4px 0;border-bottom:1px dashed light-dark(#cbd5e1,#2a3038)}
+html.cls .vsheet .irow+.irow label,html.cls .vsheet .jrow+.jrow label{display:none}
+html.cls .vsheet .totbox{justify-self:end;width:380px;grid-column:1/-1;background:light-dark(#f8fafc,#161b22);border:1px solid light-dark(#c9d5e3,#2a3038);border-radius:6px}
+html.cls .vsheet .totbox div.g{color:#0f766e}
+html.cls .vsheet>.row{gap:14px}
+html.cls .sticky-save{padding:8px 0}
+html.cls .sticky-save [data-act=saveF]::after{content:"Ctrl+S";margin-left:10px;font:600 11px ui-monospace,monospace;opacity:.75;border:1px solid #ffffff80;border-radius:4px;padding:1px 4px}
+html.cls .sticky-save [data-act=saveNew]::after{content:"Ctrl+⇧+S";margin-left:10px;font:600 11px ui-monospace,monospace;opacity:.6;border:1px solid currentColor;border-radius:4px;padding:1px 4px}
+html.cls .sticky-save [data-act=clearF]::after{content:"Esc";margin-left:10px;font:600 11px ui-monospace,monospace;opacity:.6;border:1px solid currentColor;border-radius:4px;padding:1px 4px}
+}
 .ctinfo,.ctog{display:none}
 .hwrap{display:flex;gap:6px;align-items:stretch}.hwrap input{flex:1;min-width:0}
 .hsnq{flex:none;min-height:0;padding:0 10px;font-size:16px;border-radius:10px}
@@ -295,7 +320,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='28';
+let toastT;const APPV='29';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -412,7 +437,7 @@ function header(){const s=$('#cosel');const ti=$('#ctinfo');if(ti){const t=today
   document.querySelectorAll('#side a').forEach(a=>{const k=a.dataset.side;a.classList.toggle('on',k===R||(R==='add'&&F&&k==='v'+F.t)||(R==='inv'&&k==='inv'))});
   document.querySelectorAll('#tabs a').forEach(a=>{const r=a.dataset.r;const grp={home:['home'],book:['book'],add:['add','inv','print'],reports:['reports','ledger','gst','gstr1','stock','stockitem','sites','site','projects','project','pjreport','prov','tds','tb','pl','bs','out'],more:['more','import','ledgers','companies','rules','backup','items','gstrules']}[r];a.classList.toggle('on',grp.includes(R))})}
 function bkNote(){if(ST.mode!=='local'||!live(ST.co).length)return '';const last=+lsGet('acc-bk')||0,days=Math.floor((Date.now()-last)/864e5);if(last&&days<7)return '';return '<div class="warn">Your books are kept on this phone. '+(last?'Last backup was '+days+' days ago.':'No backup yet.')+' <a href="#backup">Download a backup</a> and keep it in Drive or WhatsApp. <span class="ml">ബാക്കപ്പ് എടുക്കുക</span></div>'}
-function render(fromData){header();const ae=document.activeElement;if(fromData&&FORMS.has(R)&&ae&&ae.closest?.('#view')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(ST.cid&&!cur())ST.cid=null;fillLists();const V=$('#view');
+function render(fromData){document.body.dataset.r=R;header();const ae=document.activeElement;if(fromData&&FORMS.has(R)&&ae&&ae.closest?.('#view')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(ST.cid&&!cur())ST.cid=null;fillLists();const V=$('#view');
   if(ST.mode==='boot'||(ST.mode==='db'&&!ST.loaded)){V.innerHTML='<div class="load">Opening your books…<br><span class="ml">തുറക്കുന്നു…</span>'+(ST.slow?'<p>This is taking longer than usual. Check your internet connection.</p>'+(ST.mode==='boot'?'<p><button data-act="goLocal">Use on this phone only</button></p><p class="note">Entries made this way stay in this phone’s browser and don’t sync.</p>':''):'')+'</div>';return}
   if(ST.mode==='signin'){V.innerHTML=vSignin();return}
   if(!cur()&&R!=='companies'&&R!=='backup'){V.innerHTML=syncCards()+vWelcome();return}
@@ -524,9 +549,9 @@ function voiceStart(){if(!SR)return toast('Voice input isn’t available in this
   r.onend=()=>{vRec=null;if(b)b.classList.remove('on');if(!fin.trim())return;const o=vParse(fin);vApply(o);P.vlast=fin;renderView();toast('Filled from voice. Check and save.')};r.start()}
 function voiceCard(){return '<div class="card" style="padding:10px 12px;display:flex;gap:10px;align-items:center"><button id="vbtn" class="vbtn" data-act="voice" aria-label="Speak the entry"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div style="flex:1"><div id="vout" class="note" style="margin:0">'+(P.vlast?'“'+h(P.vlast)+'”':'Tap and speak, e.g. “Sales to Rahim Traders 11800 at 18 percent” or “Paid rent 15000 from cash”')+'</div><div style="margin-top:4px"><button class="sm chip'+((lsGet('acc-vlang')||'en-IN')==='en-IN'?' on':'')+'" data-act="vLang" data-l="en-IN" style="min-height:30px;padding:3px 10px">English</button> <button class="sm chip'+(lsGet('acc-vlang')==='ml-IN'?' on':'')+'" data-act="vLang" data-l="ml-IN" style="min-height:30px;padding:3px 10px">മലയാളം</button></div></div></div>'}
 VIEWS.add=()=>{if(!F)F=newF('S');const f=F,t=f.t;let x='<h1>'+(f.id?'Edit ':'New ')+VT[t][0].toLowerCase()+' <span class="ml">'+VT[t][1]+'</span></h1>';
-  if(!f.id)x+=voiceCard();
+  if(!f.id&&!CLS())x+=voiceCard();
   if(!f.id)x+='<div class="chips">'+Object.entries(VT).map(([k,v])=>'<button class="chip'+(k===t?' on':'')+'" data-act="setT" data-t="'+k+'">'+v[0]+'</button>').join('')+'</div>';
-  x+='<div class="card"><div class="row"><div><label for="f_d">Date</label><input type="date" id="f_d" data-f="d" value="'+h(f.d)+'"></div><div><label for="f_no">'+(t==='S'?'Invoice no.':t==='P'?'Voucher no.':t==='N'||t==='D'?'Note no.':'Voucher no.')+'</label><input id="f_no" data-f="no" value="'+h(f.no)+'" placeholder="Auto"></div></div>';
+  x+='<div class="card vsheet"><div class="vhead"><b>'+VT[t][0]+'</b><span>'+(f.no?'No. '+h(f.no):'')+'</span><span>'+h(dfmt(f.d))+'</span></div><div class="row"><div><label for="f_d">Date</label><input type="date" id="f_d" data-f="d" value="'+h(f.d)+'"></div><div><label for="f_no">'+(t==='S'?'Invoice no.':t==='P'?'Voucher no.':t==='N'||t==='D'?'Note no.':'Voucher no.')+'</label><input id="f_no" data-f="no" value="'+h(f.no)+'" placeholder="Auto"></div></div>';
   if(t==='P'||t==='D')x+='<div class="row"><div><label for="f_sin">Supplier invoice no.</label><input id="f_sin" data-f="sin" value="'+h(f.sin||'')+'" placeholder="As on the bill"></div><div><label for="f_sid">Supplier invoice date</label><input type="date" id="f_sid" data-f="sid" value="'+h(f.sid||'')+'"></div></div>';
   if(sitesOn())x+=siteSel('f_site','data-f="site"',f.site);
   if(t==='P'&&!f.id)x+=billCard(f);
