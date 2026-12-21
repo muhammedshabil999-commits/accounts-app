@@ -68,6 +68,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
 .tag.S{color:var(--pos)}.tag.N,.tag.D{color:var(--neg)}.tag.P{color:var(--acc2)}.tag.R{color:var(--pos)}.tag.Y{color:var(--neg)}
 .list .it{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .list .it:last-child{border:0}
+.list .it .ck{flex:0 0 22px;height:22px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;font-weight:700;color:#fff}.list .it.selon{background:rgba(20,184,166,.08)}.list .it.selon .ck{background:#14B8A6;border-color:#14B8A6}
+.selbar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card,#fff);padding:8px 10px;margin-bottom:8px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)}.selbar b{flex:1;white-space:nowrap}
 .it .m{flex:1}
 .it .m div:first-child{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it .m div+div{font-size:13px;color:var(--mut)}
@@ -239,7 +241,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='25';
+let toastT;const APPV='26';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -348,7 +350,7 @@ function editF(v){F={site:v.site||'',t:v.t,id:v.id,bid:v.bid,d:v.d,no:v.no,sin:v
 /* ---------- routing / render ---------- */
 const FORMS=new Set(['project','prov','add','import','ledgers','companies','rules','inv','items','sites']);
 function go(r){if(location.hash!=='#'+r)location.hash=r;else{R=r;render()}}
-addEventListener('hashchange',()=>{R=(location.hash||'#home').slice(1)||'home';render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{R=(location.hash||'#home').slice(1)||'home';P.sel=null;render();scrollTo(0,0)});
 function header(){const s=$('#cosel');const cs=live(ST.co).sort((a,b)=>(a.name||'').localeCompare(b.name||''));s.innerHTML=cs.length?cs.map(c=>'<option value="'+h(c.id)+'"'+(c.id===ST.cid?' selected':'')+'>'+h(c.name)+'</option>').join('')+'<option value="__new">+ Add business</option>':'<option>No business yet</option>';
   document.querySelectorAll('#side a').forEach(a=>{const k=a.dataset.side;a.classList.toggle('on',k===R||(R==='add'&&F&&k==='v'+F.t)||(R==='inv'&&k==='inv'))});
   document.querySelectorAll('#tabs a').forEach(a=>{const r=a.dataset.r;const grp={home:['home'],book:['book'],add:['add','inv','print'],reports:['reports','ledger','gst','gstr1','stock','stockitem','sites','site','projects','project','pjreport','prov','tds','tb','pl','bs','out'],more:['more','import','ledgers','companies','rules','backup','items','gstrules']}[r];a.classList.toggle('on',grp.includes(R))})}
@@ -400,15 +402,16 @@ VIEWS.home=()=>{const c=cur(),t=today(),ym=t.slice(0,7),vs=allV();let sm={S:0,P:
   '<h2>Cash and bank</h2><div class="card list">'+(cb.length?cb.map(l=>'<div class="it" data-act="openL" data-id="'+h(l.id)+'"><div class="m"><div>'+h(l.n)+'</div><div>'+h(l.g)+'</div></div><div class="amt '+(m[l.id].cl<0?'neg':'')+'">'+drcr(m[l.id].cl)+'</div></div>').join(''):'<p class="note">No cash or bank ledgers yet.</p>')+'</div>'+
   '<h2>Latest entries</h2><div class="card list">'+(vs.length?vs.slice(-6).reverse().map(vRow).join(''):'<p class="note">No entries yet. Tap + to add a sale, purchase, receipt or payment, or import a bank statement.</p>')+'</div>'+(INST?installCard():'')};
 function vRow(v){const party=v.t==='J'?(v.lines||[]).map(x=>lname(x.l)).slice(0,2).join(', '):v.t==='C'?lname(v.b)+' → '+lname(v.p):lname(v.p);
-  return '<div class="it" data-act="editV" data-id="'+h(v.id)+'"><div class="m"><div>'+h(party)+'</div><div><span class="tag '+v.t+'">'+VT[v.t][0]+'</span> '+h(dfmt(v.d))+(v.no?' · '+h(v.no):'')+(v.sin?' · Bill '+h(v.sin):'')+(v.nar?' · '+h(v.nar.slice(0,40)):'')+'</div></div><div class="amt">₹'+fm(vAmt(v))+'</div></div>'}
+  const sm=R==='book'&&P.sel;return '<div class="it'+(sm&&P.sel.has(v.id)?' selon':'')+'" data-act="'+(sm?'selV':'editV')+'" data-id="'+h(v.id)+'">'+(sm?'<span class="ck">'+(P.sel.has(v.id)?'✓':'')+'</span>':'')+'<div class="m"><div>'+h(party)+'</div><div><span class="tag '+v.t+'">'+VT[v.t][0]+'</span> '+h(dfmt(v.d))+(v.no?' · '+h(v.no):'')+(v.sin?' · Bill '+h(v.sin):'')+(v.nar?' · '+h(v.nar.slice(0,40)):'')+'</div></div><div class="amt">₹'+fm(vAmt(v))+'</div></div>'}
 
 VIEWS.book=()=>{const vs=allV();const months=[...new Set(vs.map(v=>v.d.slice(0,7)))].sort().reverse();if(!months.includes(today().slice(0,7)))months.unshift(today().slice(0,7));
   const q=P.q.toLowerCase();let L=vs.filter(v=>(P.ym==='all'||v.d.slice(0,7)===P.ym)&&(!P.t||v.t===P.t));
   if(q)L=L.filter(v=>(v.no+' '+v.nar+' '+lname(v.p)+' '+lname(v.b)+' '+v.ref).toLowerCase().includes(q)||String(vAmt(v)).includes(q));
-  const tot={};L.forEach(v=>tot[v.t]=(tot[v.t]||0)+vAmt(v));const shown=L.slice().reverse().slice(0,P.lim);
+  const tot={};L.forEach(v=>tot[v.t]=(tot[v.t]||0)+vAmt(v));const shown=L.slice().reverse().slice(0,P.lim);P.shown=shown.map(v=>v.id);
   return '<h1>Entries <span class="ml">ഡേ ബുക്ക്</span></h1><div class="row"><div><label for="b_ym">Month</label><select id="b_ym" data-p="ym"><option value="all"'+(P.ym==='all'?' selected':'')+'>All months</option>'+months.map(m=>'<option value="'+m+'"'+(m===P.ym?' selected':'')+'>'+ymL(m)+'</option>').join('')+'</select></div><div><label for="b_q">Search</label><input id="b_q" data-p="q" value="'+h(P.q)+'" placeholder="Party, number, narration, amount"></div></div>'+
   '<div class="chips" style="margin-top:8px">'+[['','All'],...Object.entries(VT).map(([k,v])=>[k,v[0]])].map(([k,n])=>'<button class="chip'+(P.t===k?' on':'')+'" data-act="bookT" data-t="'+k+'">'+n+'</button>').join('')+'</div>'+
   '<p class="note">'+L.length+' entries'+(Object.keys(tot).length?' · '+Object.entries(tot).map(([k,a])=>VT[k][0]+' ₹'+fm(a)).join(' · '):'')+'</p>'+
+  (P.sel?'<div class="selbar"><b>'+P.sel.size+' selected</b><button class="sm" data-act="selAll">'+(shown.length&&shown.every(v=>P.sel.has(v.id))?'Clear all':'Select all shown')+'</button><button class="sm danger" data-act="selDel"'+(P.sel.size?'':' disabled')+'>'+(P.cfmDel==='sel'?'Tap again to delete '+P.sel.size:'Delete')+'</button><button class="sm" data-act="selOff">Cancel</button></div>':(shown.length?'<button class="sm" data-act="selOn" style="margin-bottom:8px">☑ Select entries to delete</button>':''))+
   '<div class="card list">'+(shown.length?shown.map(vRow).join(''):'<p class="note">Nothing here for this filter.</p>')+'</div>'+(L.length>P.lim?'<button data-act="more" style="width:100%">Show more</button>':'')};
 
 /* ---------- voice entry ---------- */
@@ -1163,7 +1166,11 @@ const ACT={
   editV(el){const v=allV().find(x=>x.id===el.dataset.id);if(!v)return;if(v.inv){P.pv=v.id;go('print')}else editF(v)},
   openL(el){P.lg=el.dataset.id;go('ledger')},pickL(el){P.lg=el.dataset.id;render()},
   cbBook(){const c=inGroups('Cash-in-Hand','Bank Accounts')[0];if(c)P.lg=c.id;go('ledger')},
-  bookT(el){P.t=el.dataset.t;P.lim=150;render()},more(){P.lim+=150;render()},
+  bookT(el){P.t=el.dataset.t;P.lim=150;render()},
+  selOn(){P.sel=new Set();P.cfmDel='';render()},selOff(){P.sel=null;P.cfmDel='';render()},
+  selV(el){const id=el.dataset.id;P.sel.has(id)?P.sel.delete(id):P.sel.add(id);P.cfmDel='';render()},
+  selAll(){const ids=P.shown||[];if(ids.length&&ids.every(i=>P.sel.has(i)))ids.forEach(i=>P.sel.delete(i));else ids.forEach(i=>P.sel.add(i));P.cfmDel='';render()},
+  selDel(){if(!P.sel?.size)return;if(P.cfmDel!=='sel'){P.cfmDel='sel';render();return}const m=new Map(allV().map(v=>[v.id,v]));const dels=[...P.sel].map(id=>m.get(id)).filter(Boolean).map(v=>({id:v.id,bid:v.bid}));saveVouchers([],dels);P.sel=null;P.cfmDel='';toast(dels.length+' entries deleted');render()},more(){P.lim+=150;render()},
   per(el){setPeriod(el.dataset.k);render()},
   copyT(el){const t=document.getElementById(el.dataset.id);if(!t)return;const txt=[...t.rows].map(r=>[...r.cells].map(c=>c.innerText.replace(/\s+/g,' ').trim()).join('\t')).join('\n');navigator.clipboard?.writeText(txt).then(()=>toast('Copied. Paste into Excel or Sheets.'),()=>toast('Copy was blocked here.',1))},
   gstPortal(){const g=($('#l_gst')?.value||'').toUpperCase().trim();if(g&&navigator.clipboard)navigator.clipboard.writeText(g).catch(()=>{});open('https://services.gst.gov.in/services/searchtp','_blank','noopener');toast(g?'GSTIN copied. Paste it on the GST page, type the captcha, then copy the name and address here.':'Opening the GST search page')},
