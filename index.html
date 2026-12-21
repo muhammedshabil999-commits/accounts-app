@@ -402,6 +402,36 @@ html.prrep .prft{display:block!important;margin-top:16px;font-size:8px;color:#8a
 
 .piv.pvc .pto{color:var(--pg);font-weight:400;font-size:calc(9px*var(--k,1))}.piv .pvs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;font-size:9.5px;color:#5b6674;text-align:center;break-inside:avoid}.piv .pvs span{display:block;border-top:1px solid #16202b;margin-bottom:4px}
 .lnar{font-size:12px;font-style:italic;color:#555;margin-top:2px;white-space:pre-wrap}.lnc{font-size:12px;font-style:italic;max-width:260px;white-space:pre-wrap}
+/* clean print look (v44): one font, fewer sizes, light table headers */
+html.prrep body,html.prrep #view,.piv{font-family:Arial,Helvetica,"Segoe UI",Roboto,sans-serif!important}
+html.prrep #view{color:#111}
+html.prrep .lh{border-bottom:1.5px solid #222;color:#333;font-size:10px}
+html.prrep .lhn{font-size:18px;letter-spacing:0;color:#111}
+html.prrep .lhi{font-size:10px;color:#222;font-weight:400}
+html.prrep .prt{font-size:13px;letter-spacing:.06em;color:#111;border-bottom:1px solid #222}
+html.prrep .prp{font-size:10px;color:#333;letter-spacing:0}
+html.prrep #view h2,html.prrep #view h3{font-size:12px;text-transform:none;letter-spacing:0;color:#111;border-left:0;padding-left:0;margin:10px 0 5px}
+html.prrep #view h2 .mut{font-size:11px!important;font-weight:400}
+html.prrep #view table{font-size:10.5px!important}
+html.prrep #view th{background:#eef0f3!important;color:#111!important;font-size:10px;font-weight:700;text-transform:none;letter-spacing:0;border-top:1px solid #444;border-bottom:1px solid #444;padding:5px 7px}
+html.prrep #view td{padding:4px 7px;border-bottom:1px solid #e3e3e3;color:#111}
+html.prrep #view tbody tr:nth-child(even) td{background:#fff}
+html.prrep #view tr.grp td{background:#f4f5f7!important;color:#111}
+html.prrep #view tr.tot td,html.prrep #view tfoot td{border-top:1px solid #222;border-bottom:3px double #222;color:#111}
+html.prrep #view .hero{border-left:2px solid #444;background:#f6f6f6!important}
+.lnar{font-size:10px;font-style:normal;color:#444}
+html.prrep #view .tft .ts td{font-size:10px;font-style:normal;color:#333}
+html.prrep #view .lnc{font-size:10px;font-style:normal}
+.piv.pvc{--pn:#222;color:#111;font-size:11px!important}
+.piv.pvc .pm span{font-size:9.5px;letter-spacing:0;text-transform:none;color:#444}.piv.pvc .pit tfoot td{color:#111}.piv.pvc .ph{border-bottom-width:1.5px}
+.piv.pvc .pco{font-size:18px;color:#111;letter-spacing:0}
+.piv.pvc .ptt{font-size:15px;letter-spacing:.06em;color:#111}
+.piv.pvc .plb{font-size:9.5px;letter-spacing:0;text-transform:none;color:#444;font-weight:600}
+.piv.pvc .pnm,.piv.pvc .pm b{font-size:12px;color:#111}
+.piv.pvc .pit th{background:#eef0f3!important;color:#111!important;font-size:10px;letter-spacing:0;text-transform:none;font-weight:700;border-top:1px solid #444;border-bottom:1px solid #444}
+.piv.pvc .pit td{font-size:11px}
+.piv.pvc .pit tfoot td{border-top:1px solid #222;font-weight:700}
+.piv.pvc .pwv{font-size:11px}.piv.pvc .pvs{font-size:10px;color:#333}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
