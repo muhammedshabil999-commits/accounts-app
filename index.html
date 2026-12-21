@@ -171,6 +171,7 @@ button,.btn,input,select,textarea{border-radius:12px}
 .tabs a.plus svg,.tabs a.plus.on svg{stroke:#fff}
 .irow select{padding-inline:6px}
 .irow.ng{grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) 40px}
+.vbtn{width:52px;height:52px;min-height:0;border-radius:50%;padding:0;background:var(--grad);border:0;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 12px #4338ca44}.vbtn svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}.vbtn.on{animation:vp 1s infinite}@keyframes vp{50%{box-shadow:0 0 0 10px #14b8a633}}
 tr.sgrow td{font-weight:600;cursor:pointer;background:light-dark(#f0fdfa,#132a2a)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -209,7 +210,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='22';
+let toastT;const APPV='23';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -380,7 +381,45 @@ VIEWS.book=()=>{const vs=allV();const months=[...new Set(vs.map(v=>v.d.slice(0,7
   '<p class="note">'+L.length+' entries'+(Object.keys(tot).length?' · '+Object.entries(tot).map(([k,a])=>VT[k][0]+' ₹'+fm(a)).join(' · '):'')+'</p>'+
   '<div class="card list">'+(shown.length?shown.map(vRow).join(''):'<p class="note">Nothing here for this filter.</p>')+'</div>'+(L.length>P.lim?'<button data-act="more" style="width:100%">Show more</button>':'')};
 
+/* ---------- voice entry ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const VWORDS={S:/\b(sale|sales|sold|sell|invoice to)\b|വിറ്റു|വിൽപ്പന|വിൽപന|വില്പന|സെയിൽ/i,P:/\b(purchase|purchased|bought|buy)\b|വാങ്ങി|വാങ്ങൽ|പർച്ചേസ്/i,R:/\b(received|receipt|got|collected)\b|കിട്ടി|ലഭിച്ചു|വരവ്|റസീപ്റ്റ്|തന്നു/i,Y:/\b(paid|payment|pay|gave|spent)\b|കൊടുത്തു|നൽകി|അടച്ചു|ചെലവ്|പേയ്മെന്റ്/i,C:/\b(deposit|deposited|withdraw|withdrew|contra|transfer)\b|ഡെപ്പോസിറ്റ്|പിൻവലിച്ചു/i};
+const MLD='൦൧൨൩൪൫൬൭൮൯';
+function vNum(t){t=String(t).replace(/[൦-൯]/g,c=>MLD.indexOf(c)).replace(/(\d),(?=\d)/g,'$1');
+  // "5 lakh", "2.5 lakh", "3 thousand", "ആയിരം", "ലക്ഷം"
+  t=t.replace(/(\d+(?:\.\d+)?)\s*(lakhs?|lacs?|ലക്ഷം|ലക്ഷ)/gi,(m,n)=>String(Math.round(+n*100000))).replace(/(\d+(?:\.\d+)?)\s*(thousand|k\b|ആയിരം)/gi,(m,n)=>String(Math.round(+n*1000))).replace(/(\d+(?:\.\d+)?)\s*(crores?|കോടി)/gi,(m,n)=>String(Math.round(+n*10000000)));
+  return t}
+const MLC={'ക':'k','ഖ':'k','ഗ':'g','ഘ':'g','ങ':'ng','ച':'c','ഛ':'c','ജ':'j','ഝ':'j','ഞ':'nj','ട':'t','ഠ':'t','ഡ':'d','ഢ':'d','ണ':'n','ത':'t','ഥ':'t','ദ':'d','ധ':'d','ന':'n','പ':'p','ഫ':'f','ബ':'b','ഭ':'b','മ':'m','യ':'y','ര':'r','ല':'l','വ':'v','ശ':'s','ഷ':'s','സ':'s','ഹ':'','ള':'l','ഴ':'r','റ':'r','ൻ':'n','ൺ':'n','ർ':'r','ൽ':'l','ൾ':'l','ം':'m','ൿ':'k'};
+const skel=x=>String(x).toLowerCase().replace(/[\u0D00-\u0D7F]/g,c=>MLC[c]??'').replace(/ph/g,'f').replace(/[ck]h/g,'k').replace(/sh/g,'s').replace(/th/g,'t').replace(/ch/g,'c').replace(/w/g,'v').replace(/q/g,'k').replace(/x/g,'ks').replace(/z/g,'s').replace(/[aeiouh\s.,&'-]/g,'').replace(/(.)\1+/g,'$1');
+function vParse(raw){const t=vNum(raw),low=t.toLowerCase(),o={raw};
+  for(const k of ['C','S','P','R','Y'])if(VWORDS[k].test(t)){o.t=k;break}
+  const rm=low.match(/(\d+(?:\.\d+)?)\s*(%|percent|per cent|ശതമാനം)/)||low.match(/(?:gst|ജിഎസ്ടി)\s*(\d+(?:\.\d+)?)/);if(rm&&RATES.includes(+rm[1]))o.r=+rm[1];
+  const nums=[...low.matchAll(/\d+(?:\.\d+)?/g)].map(m=>({v:+m[0],i:m.index,s:m[0]})).filter(n=>!(rm&&n.s===rm[1]&&Math.abs(n.i-rm.index)<4));if(nums.length)o.a=Math.max(...nums.map(n=>n.v));
+  if(/\bigst\b|other state|interstate|മറ്റ് സംസ്ഥാന/i.test(t))o.inter=true;
+  if(/\bcash\b|ക്യാഷ്|കാഷ്|പണമായി/i.test(t))o.cash=true;
+  // ledgers named in the speech: longest name wins
+  const ls=ledgers().filter(l=>l.n&&l.n.length>1).sort((a,b)=>b.n.length-a.n.length);const used=new Set();const hit=pred=>{for(const l of ls){if(used.has(l.id)||!pred(l))continue;const n=l.n.toLowerCase();if(low.includes(n)){used.add(l.id);return l}}return null};
+  o.bank=hit(l=>l.g==='Bank Accounts'||l.g==='Cash-in-Hand');o.party=hit(l=>!l.sys&&(l.g==='Sundry Debtors'||l.g==='Sundry Creditors'));o.exp=hit(l=>!l.sys&&'IE'.includes(NAT[l.g]||'')&&!['Sundry Debtors','Sundry Creditors'].includes(l.g));if(!o.party)o.party=hit(l=>!l.sys&&!['Bank Accounts','Cash-in-Hand'].includes(l.g));
+  if(!o.party&&/[\u0D00-\u0D7F]/.test(t)){const sk=skel(t.replace(/\d+/g,' '));for(const l of ls){if(l.sys||used.has(l.id)||['Bank Accounts','Cash-in-Hand'].includes(l.g))continue;const k=skel(l.n);if(k.length>=4&&sk.includes(k)){o.party=l;used.add(l.id);break}}}
+  if(!o.party&&!o.bank&&/[\u0D00-\u0D7F]/.test(t)){const sk=skel(t);for(const l of ls){if(!['Bank Accounts'].includes(l.g))continue;const k=skel(l.n);if(k.length>=4&&sk.includes(k)){o.bank=l;break}}}
+  if(!o.party){const m=t.match(/\b(?:to|from|for)\s+([A-Za-z][A-Za-z .&'-]{1,40}?)(?=\s+(?:rs|rupees|₹|\d|for|at|with|by|on|via|gst|cash|bank)\b|\s*\d|$)/i);if(m)o.pname=m[1].trim().replace(/\b\w/g,c=>c.toUpperCase())}
+  return o}
+function vApply(o){let f=F;if(o.t&&o.t!==f.t){const keep=f;F=newF(o.t);F.d=keep.d;f=F}const t=f.t,pn=o.party?.n||o.pname||'';const cb=o.bank?.n||(o.cash?(ledgers().find(l=>l.g==='Cash-in-Hand')?.n||'Cash'):'');
+  if(isG(t)){if(pn)f.p=pn;else if(o.cash)f.p=cb;if(o.inter)f.inter=true;else autoInter();const it=f.items[0];if(o.exp&&t==='P')it.l=o.exp.n;else if(!it.l)it.l=isOut(t)?(inGroups('Sales Accounts')[0]?.n||'Sales'):(inGroups('Purchase Accounts')[0]?.n||'Purchase');if(o.a){const r=o.r??(gstOn()?+it.r:0);it.r=gstOn()?r:0;
+      // spoken amount is the bill total unless a rate was said with "plus" or "taxable"
+      it.tx=String(/taxable|plus gst|\+ ?gst|ടാക്സബിൾ/i.test(o.raw)?o.a:r2(o.a/(1+(gstOn()?r:0)/100)))}else if(o.r!=null)it.r=o.r}
+  else if(t==='C'){const cash=ledgers().find(l=>l.g==='Cash-in-Hand')?.n||'Cash',bk=o.bank&&o.bank.g==='Bank Accounts'?o.bank.n:'';const wd=/withdr|പിൻവലി/i.test(o.raw);if(bk){f.b=wd?bk:cash;f.p=wd?cash:bk}if(o.a)f.a=String(o.a)}
+  else if(t==='R'||t==='Y'){if(cb)f.b=cb;if(t==='Y'&&o.exp&&!o.party)f.p=o.exp.n;else if(pn)f.p=pn;if(o.a)f.a=String(o.a)}
+  f.nar=f.nar||o.raw}
+let vRec=null;
+function voiceStart(){if(!SR)return toast('Voice input isn’t available in this browser. Use Chrome on Android.',1);if(vRec){vRec.stop();return}
+  const r=new SR();r.lang=lsGet('acc-vlang')||'en-IN';r.interimResults=true;r.maxAlternatives=1;vRec=r;const b=$('#vbtn'),out=$('#vout');if(b)b.classList.add('on');if(out)out.textContent='Listening…';
+  let fin='';r.onresult=e=>{let s='';for(const x of e.results){s+=x[0].transcript}fin=s;if(out)out.textContent=s};
+  r.onerror=e=>{vRec=null;if(b)b.classList.remove('on');toast(e.error==='not-allowed'?'Allow the microphone for this app in Chrome settings.':e.error==='no-speech'?'Didn’t hear anything. Try again.':'Voice input stopped: '+e.error,1)};
+  r.onend=()=>{vRec=null;if(b)b.classList.remove('on');if(!fin.trim())return;const o=vParse(fin);vApply(o);P.vlast=fin;renderView();toast('Filled from voice. Check and save.')};r.start()}
+function voiceCard(){return '<div class="card" style="padding:10px 12px;display:flex;gap:10px;align-items:center"><button id="vbtn" class="vbtn" data-act="voice" aria-label="Speak the entry"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div style="flex:1"><div id="vout" class="note" style="margin:0">'+(P.vlast?'“'+h(P.vlast)+'”':'Tap and speak, e.g. “Sales to Rahim Traders 11800 at 18 percent” or “Paid rent 15000 from cash”')+'</div><div style="margin-top:4px"><button class="sm chip'+((lsGet('acc-vlang')||'en-IN')==='en-IN'?' on':'')+'" data-act="vLang" data-l="en-IN" style="min-height:30px;padding:3px 10px">English</button> <button class="sm chip'+(lsGet('acc-vlang')==='ml-IN'?' on':'')+'" data-act="vLang" data-l="ml-IN" style="min-height:30px;padding:3px 10px">മലയാളം</button></div></div></div>'}
 VIEWS.add=()=>{if(!F)F=newF('S');const f=F,t=f.t;let x='<h1>'+(f.id?'Edit ':'New ')+VT[t][0].toLowerCase()+' <span class="ml">'+VT[t][1]+'</span></h1>';
+  if(!f.id)x+=voiceCard();
   if(!f.id)x+='<div class="chips">'+Object.entries(VT).map(([k,v])=>'<button class="chip'+(k===t?' on':'')+'" data-act="setT" data-t="'+k+'">'+v[0]+'</button>').join('')+'</div>';
   x+='<div class="card"><div class="row"><div><label for="f_d">Date</label><input type="date" id="f_d" data-f="d" value="'+h(f.d)+'"></div><div><label for="f_no">'+(t==='S'?'Invoice no.':t==='P'?'Voucher no.':t==='N'||t==='D'?'Note no.':'Voucher no.')+'</label><input id="f_no" data-f="no" value="'+h(f.no)+'" placeholder="Auto"></div></div>';
   if(t==='P'||t==='D')x+='<div class="row"><div><label for="f_sin">Supplier invoice no.</label><input id="f_sin" data-f="sin" value="'+h(f.sin||'')+'" placeholder="As on the bill"></div><div><label for="f_sid">Supplier invoice date</label><input type="date" id="f_sid" data-f="sid" value="'+h(f.sid||'')+'"></div></div>';
@@ -1092,6 +1131,7 @@ const ACT={
   gstPortal(){const g=($('#l_gst')?.value||'').toUpperCase().trim();if(g&&navigator.clipboard)navigator.clipboard.writeText(g).catch(()=>{});open('https://services.gst.gov.in/services/searchtp','_blank','noopener');toast(g?'GSTIN copied. Paste it on the GST page, type the captcha, then copy the name and address here.':'Opening the GST search page')},
   tdsOn(el){const id=el.dataset.id,k=el.dataset.k;saveCo(ST.cid,{ledgers:{[id]:{tds:k}}});toast('TDS turned on for '+lname(id)+(panOk(panOf(LID(id)))?'':'. Add the PAN in the ledger, or 20% applies.'));renderView()},
   tdsJ(el){const f=F,L=jParty(f);if(!L)return;const a=r2(num(el.dataset.a)),tpn=lname(sys('tdsp'));f.lines=f.lines.filter(x=>String(x.l).trim().toLowerCase()!==tpn.toLowerCase());const pl=f.lines.find(x=>byName(x.l)?.id===L.id&&num(x.cr));pl.cr=String(r2(num(pl.cr)-a));f.lines=f.lines.filter(x=>String(x.l).trim()||num(x.dr)||num(x.cr));f.lines.push({l:tpn,dr:'',cr:String(a)});renderView()},
+  voice(){voiceStart()},vLang(el){lsSet('acc-vlang',el.dataset.l);renderView()},
   tQ(el){P.tq=+el.dataset.q;render()},tdsXl(){tdsXl()},
   sgT(el){const id=el.dataset.id;P.sgOpen=P.sgOpen||{};P.sgOpen[id]=!P.sgOpen[id];render()},
   sgAdd(){const n=$('#sg_n').value.trim(),pg=$('#sg_p').value;if(!n)return toast('Enter the group name',1);if(GROUPS.some(([g])=>g.toLowerCase()===n.toLowerCase())||sgList().some(([,v])=>v.n.toLowerCase()===n.toLowerCase()))return toast('A group with this name already exists',1);const id=nid('g');
@@ -1213,7 +1253,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     if(!busy())location.reload();else{toast('App updated. It will refresh when you finish this entry.');addEventListener('hashchange',()=>{if(!busy())location.reload()})}});
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(e=>console.warn('SW',e)))}
 try{navigator.storage?.persist?.()}catch(e){}
-window._acc={tallyXmlText,gstr1Json,saveVouchers,nid,cur,today,P,ledgers}; // for tests
+window._acc={vParse,vApply,tallyXmlText,gstr1Json,saveVouchers,nid,cur,today,P,ledgers}; // for tests
 }
 </script>
 </body>
