@@ -178,7 +178,7 @@ tr.sgrow td{font-weight:600;cursor:pointer;background:light-dark(#f0fdfa,#132a2a
 
 /* ---------- desktop layout ---------- */
 .side,.keys{display:none}
-@media(min-width:1100px){
+@media(min-width:1000px){
 body{padding:0 220px 24px 236px;font-size:15px}
 header{position:fixed;inset:0 auto 0 0;width:236px;overflow-y:auto;padding:0;box-shadow:2px 0 14px #0f172a22;z-index:7}
 header .bar{flex-direction:column;align-items:stretch;padding:16px 14px 6px;gap:12px}
@@ -202,11 +202,11 @@ main{max-width:1120px;padding:22px 28px}
 .tiles.t3{grid-template-columns:repeat(4,minmax(0,1fr))}
 h1{font-size:28px}
 }
-@media(min-width:1100px) and (max-width:1350px){body{padding-right:24px}.keys{display:none}}
+@media(min-width:1000px) and (max-width:1350px){body{padding-right:24px}.keys{display:none}}
 
 
 .vhead{display:none}
-@media(min-width:1100px){
+@media(min-width:1000px){
 html.cls body[data-r=add] h1{display:none}
 html.cls body[data-r=add] .chips{gap:0;border-bottom:2px solid #114a6b;margin-bottom:0;padding:0}
 html.cls body[data-r=add] .chip{border-radius:6px 6px 0 0;border:0;min-height:30px;font-size:13px;background:light-dark(#dfe8f1,#1c232c)}
@@ -234,6 +234,7 @@ html.cls .sticky-save [data-act=clearF]::after{content:"Esc";margin-left:10px;fo
 #acbox .ach{position:sticky;top:0;display:flex;justify-content:space-between;gap:10px;padding:6px 10px;background:linear-gradient(90deg,#0b2540,#114a6b);color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}#acbox .ach span{opacity:.75;text-transform:none;letter-spacing:0}
 #acbox .aci{display:flex;justify-content:space-between;gap:12px;padding:5px 10px;cursor:pointer}#acbox .aci span{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #acbox .aci.on{background:#fde68a;color:#111}#acbox .aci.on span{color:#444}
+#acbox .aci.acc{border-top:1px solid var(--line);color:#0f766e}#acbox .aci.acc.on{color:#111}
 #acbox .acn{padding:6px 10px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px}
 #hsn_l .it.kon{background:#fde68a;color:#111}
 html.cls .it[data-act]:focus{outline:2px solid #f59e0b;outline-offset:-2px;background:light-dark(#fffbeb,#2a2412)}
@@ -242,7 +243,7 @@ html.cls .it[data-act]:focus{outline:2px solid #f59e0b;outline-offset:-2px;backg
 .hsnq{flex:none;min-height:0;padding:0 10px;font-size:16px;border-radius:10px}
 #hsnbox{position:fixed;inset:0;background:#0f172a80;z-index:50;display:grid;place-items:start center;padding:6vh 12px 12px}#hsnbox[hidden]{display:none}
 .hsnp{background:var(--card);color:var(--ink);border-radius:16px;padding:14px;width:min(640px,100%);box-shadow:0 20px 60px #0f172a60}
-@media(min-width:1100px){
+@media(min-width:1000px){
 .ctog{display:block;margin:8px 10px 0;background:#ffffff1f;color:#fff;border:1px solid #ffffff40;font-size:12.5px;min-height:32px;border-radius:9px}
 html.cls body{padding:52px 214px 24px 0;font-size:14px;background:light-dark(#eef2f7,#0f1216)}
 html.cls header{inset:0 0 auto 0;width:auto;height:44px;overflow:visible;display:flex;align-items:center;background:linear-gradient(90deg,#0b2540,#114a6b 55%,#0f766e);box-shadow:0 2px 8px #0f172a40}
@@ -289,7 +290,7 @@ html.cls tr[data-act]:hover td,html.cls tr[data-act]:focus td{background:light-d
 .gw a.on,.gw a:hover{background:linear-gradient(90deg,#0d9488,#4338ca);color:#fff}.gw a.on u,.gw a:hover u{color:#FCD34D}
 .ginfo{width:100%;font-size:13.5px}.ginfo td{border:0;padding:4px 2px}.ginfo td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 }
-@media(min-width:1100px) and (max-width:1350px){html.cls body{padding-right:0}html.cls .keys{display:none}.gwrap{grid-template-columns:minmax(0,1fr) 340px}}
+@media(min-width:1000px) and (max-width:1350px){html.cls body{padding-right:0}html.cls .keys{display:none}.gwrap{grid-template-columns:minmax(0,1fr) 340px}}
 @media print{.side,.keys,.ctinfo,.ctog{display:none!important}body{padding:0!important}header{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -297,7 +298,7 @@ html.cls tr[data-act]:hover td,html.cls tr[data-act]:focus td{background:light-d
 <body>
 <header><div class="bar"><span class="logo"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#fff" fill-opacity=".18"/><path d="M34 34H84L38 86H86" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="30" r="7" fill="#FCD34D"/></svg>Zerobal</span><select id="cosel" aria-label="Business"></select><span class="ctinfo" id="ctinfo"></span><button class="ctog" id="ctog" data-act="deskMode"></button></div><nav class="side" id="side" aria-label="Menu"><div class="sg">Main</div><a href="#home" data-side="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</a><a href="#book" data-side="book"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 10h8M8 14h8"/></svg>Day book</a><div class="sg">Vouchers</div><a href="#add" data-act="newV" data-t="S" data-side="vS"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>Sales</a><a href="#add" data-act="newV" data-t="P" data-side="vP"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11h11.3L21 7H6.2"/></svg>Purchase</a><a href="#add" data-act="newV" data-t="R" data-side="vR"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Receipt</a><a href="#add" data-act="newV" data-t="Y" data-side="vY"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M4 4h16"/></svg>Payment</a><a href="#add" data-act="newV" data-t="J" data-side="vJ"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Journal</a><a href="#add" data-act="newV" data-t="C" data-side="vC"><svg viewBox="0 0 24 24"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>Contra</a><a href="#inv" data-act="invNew" data-side="inv"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 13h7M9 17h7"/></svg>GST invoice</a><a href="#import" data-side="import"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M19 10v8M3 20h18"/></svg>Bank import</a><div class="sg">Reports</div><a href="#reports" data-side="reports"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>All reports</a><a href="#tb" data-side="tb"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14"/></svg>Trial balance</a><a href="#pl" data-side="pl"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg>Profit & loss</a><a href="#bs" data-side="bs"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>Balance sheet</a><a href="#gst" data-side="gst"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>GST summary</a><a href="#gstr1" data-side="gstr1"><svg viewBox="0 0 24 24"><path d="M8 4c-2 0-2 8-4 8 2 0 2 8 4 8M16 4c2 0 2 8 4 8-2 0-2 8-4 8"/></svg>GSTR-1</a><a href="#tds" data-side="tds"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>TDS</a><a href="#out" data-side="out"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Outstanding</a><div class="sg">Masters</div><a href="#ledgers" data-side="ledgers"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10"/></svg>Ledgers</a><a href="#items" data-side="items"><svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/></svg>Items</a><a href="#companies" data-side="companies"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12"/></svg>Businesses</a><a href="#backup" data-side="backup"><svg viewBox="0 0 24 24"><path d="M12 11v7M9 14l3-3 3 3M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8"/></svg>Backup & Tally</a><a href="#more" data-side="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</a></nav></header>
 <main id="view"><div class="load">Opening your books…<br><span class="ml">തുറക്കുന്നു…</span></div></main>
-<aside class="keys" id="keys" aria-label="Keyboard shortcuts"><div class="kh">Vouchers</div><button class="kb" data-key="F4"><kbd>F4</kbd><span>Contra</span></button><button class="kb" data-key="F5"><kbd>F5</kbd><span>Payment</span></button><button class="kb" data-key="F6"><kbd>F6</kbd><span>Receipt</span></button><button class="kb" data-key="F7"><kbd>F7</kbd><span>Journal</span></button><button class="kb" data-key="F8"><kbd>F8</kbd><span>Sales</span></button><button class="kb" data-key="F9"><kbd>F9</kbd><span>Purchase</span></button><button class="kb" data-key="Ctrl+F8"><kbd>Ctrl+F8</kbd><span>Credit note</span></button><button class="kb" data-key="Ctrl+F9"><kbd>Ctrl+F9</kbd><span>Debit note</span></button><button class="kb" data-key="Alt+I"><kbd>Alt+I</kbd><span>GST invoice</span></button><button class="kb" data-key="Alt+B"><kbd>Alt+B</kbd><span>Bank import</span></button><div class="kh">Go to</div><button class="kb" data-key="Alt+H"><kbd>Alt+H</kbd><span>Gateway / Home</span></button><button class="kb" data-key="Alt+K"><kbd>Alt+K</kbd><span>Day book</span></button><button class="kb" data-key="Alt+L"><kbd>Alt+L</kbd><span>Ledgers</span></button><button class="kb" data-key="Alt+T"><kbd>Alt+T</kbd><span>Trial balance</span></button><button class="kb" data-key="Alt+F"><kbd>Alt+F</kbd><span>Profit & loss</span></button><button class="kb" data-key="Alt+A"><kbd>Alt+A</kbd><span>Balance sheet</span></button><button class="kb" data-key="Alt+G"><kbd>Alt+G</kbd><span>GST summary</span></button><button class="kb" data-key="Alt+X"><kbd>Alt+X</kbd><span>TDS</span></button><button class="kb" data-key="Alt+O"><kbd>Alt+O</kbd><span>All reports</span></button><button class="kb" data-key="Alt+Z"><kbd>Alt+Z</kbd><span>Send to Tally</span></button><div class="kh">Entry</div><button class="kb" data-key="Enter"><kbd>Enter</kbd><span>Next field / new line</span></button><button class="kb" data-key="↑↓"><kbd>↑↓</kbd><span>Pick from list</span></button><button class="kb" data-key="Ctrl+D"><kbd>Ctrl+D</kbd><span>Remove line</span></button><button class="kb" data-key="F2"><kbd>F2</kbd><span>Date</span></button><button class="kb" data-key="F3"><kbd>F3</kbd><span>Change business</span></button><button class="kb" data-key="Ctrl+S"><kbd>Ctrl+S</kbd><span>Save</span></button><button class="kb" data-key="Ctrl+Shift+S"><kbd>Ctrl+⇧+S</kbd><span>Save & new</span></button><button class="kb" data-key="Alt+V"><kbd>Alt+V</kbd><span>Voice entry</span></button><button class="kb" data-key="Esc"><kbd>Esc</kbd><span>Back</span></button></aside><nav class="tabs" id="tabs">
+<aside class="keys" id="keys" aria-label="Keyboard shortcuts"><div class="kh">Vouchers</div><button class="kb" data-key="F4"><kbd>F4</kbd><span>Contra</span></button><button class="kb" data-key="F5"><kbd>F5</kbd><span>Payment</span></button><button class="kb" data-key="F6"><kbd>F6</kbd><span>Receipt</span></button><button class="kb" data-key="F7"><kbd>F7</kbd><span>Journal</span></button><button class="kb" data-key="F8"><kbd>F8</kbd><span>Sales</span></button><button class="kb" data-key="F9"><kbd>F9</kbd><span>Purchase</span></button><button class="kb" data-key="Ctrl+F8"><kbd>Ctrl+F8</kbd><span>Credit note</span></button><button class="kb" data-key="Ctrl+F9"><kbd>Ctrl+F9</kbd><span>Debit note</span></button><button class="kb" data-key="Alt+I"><kbd>Alt+I</kbd><span>GST invoice</span></button><button class="kb" data-key="Alt+B"><kbd>Alt+B</kbd><span>Bank import</span></button><div class="kh">Go to</div><button class="kb" data-key="Alt+H"><kbd>Alt+H</kbd><span>Gateway / Home</span></button><button class="kb" data-key="Alt+K"><kbd>Alt+K</kbd><span>Day book</span></button><button class="kb" data-key="Alt+L"><kbd>Alt+L</kbd><span>Ledgers</span></button><button class="kb" data-key="Alt+T"><kbd>Alt+T</kbd><span>Trial balance</span></button><button class="kb" data-key="Alt+F"><kbd>Alt+F</kbd><span>Profit & loss</span></button><button class="kb" data-key="Alt+A"><kbd>Alt+A</kbd><span>Balance sheet</span></button><button class="kb" data-key="Alt+G"><kbd>Alt+G</kbd><span>GST summary</span></button><button class="kb" data-key="Alt+X"><kbd>Alt+X</kbd><span>TDS</span></button><button class="kb" data-key="Alt+O"><kbd>Alt+O</kbd><span>All reports</span></button><button class="kb" data-key="Alt+Z"><kbd>Alt+Z</kbd><span>Send to Tally</span></button><div class="kh">Entry</div><button class="kb" data-key="Enter"><kbd>Enter</kbd><span>Next field / new line</span></button><button class="kb" data-key="Backspace"><kbd>Bksp</kbd><span>Previous field</span></button><button class="kb" data-key="↑↓"><kbd>↑↓</kbd><span>Pick from list</span></button><button class="kb" data-key="Alt+C"><kbd>Alt+C</kbd><span>Create ledger</span></button><button class="kb" data-key="Ctrl+D"><kbd>Ctrl+D</kbd><span>Remove line</span></button><button class="kb" data-key="F2"><kbd>F2</kbd><span>Date</span></button><button class="kb" data-key="F3"><kbd>F3</kbd><span>Change business</span></button><button class="kb" data-key="Ctrl+S"><kbd>Ctrl+S</kbd><span>Save</span></button><button class="kb" data-key="Ctrl+Shift+S"><kbd>Ctrl+⇧+S</kbd><span>Save & new</span></button><button class="kb" data-key="Alt+V"><kbd>Alt+V</kbd><span>Voice entry</span></button><button class="kb" data-key="Esc"><kbd>Esc</kbd><span>Back</span></button></aside><nav class="tabs" id="tabs">
 <a href="#home" data-r="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Home</a>
 <a href="#book" data-r="book"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Entries</a>
 <a href="#add" data-r="add" class="plus" aria-label="New entry"><span class="p"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></a>
@@ -328,7 +329,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='31';
+let toastT;const APPV='33';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -438,7 +439,7 @@ function editF(v){F={site:v.site||'',t:v.t,id:v.id,bid:v.bid,d:v.d,no:v.no,sin:v
 const FORMS=new Set(['project','prov','add','import','ledgers','companies','rules','inv','items','sites']);
 function go(r){if(location.hash!=='#'+r)location.hash=r;else{R=r;render()}}
 addEventListener('hashchange',()=>{R=(location.hash||'#home').slice(1)||'home';P.sel=null;render();scrollTo(0,0)});
-const DESKQ=matchMedia('(min-width:1100px)');document.documentElement.classList.toggle('cls',lsGet('acc-desk')!=='modern');
+const DESKQ=matchMedia('(min-width:1000px)'),FINEQ=matchMedia('(pointer:fine)');const KB=()=>DESKQ.matches||FINEQ.matches;document.documentElement.classList.toggle('cls',lsGet('acc-desk')!=='modern');
 const CLS=()=>DESKQ.matches&&document.documentElement.classList.contains('cls');DESKQ.addEventListener?.('change',()=>render());
 const PGN={hsn:'HSN finder',home:'Gateway',book:'Day book',add:'Voucher entry',inv:'GST invoice',ledgers:'Ledgers',ledger:'Ledger account',tb:'Trial balance',pl:'Profit & loss',bs:'Balance sheet',gst:'GST summary',gstr1:'GSTR-1',tds:'TDS',out:'Outstanding',reports:'Reports',more:'More',import:'Bank import',backup:'Backup & Tally',companies:'Businesses',items:'Items',stock:'Stock summary'};
 function header(){const s=$('#cosel');const ti=$('#ctinfo');if(ti){const t=today(),fs=fyStart(t),fe=(+fs.slice(0,4)+1)+'-03-31';ti.innerHTML='<span class="pg">'+h(R==='add'&&F?(VT[F.t]?.[0]||'Voucher')+' voucher':PGN[R]||R)+'</span><span>Period <b>'+dfmt(fs)+'</b> to <b>'+dfmt(fe)+'</b></span><span>Date <b>'+dfmt(t)+'</b></span>'}const tg=$('#ctog');if(tg)tg.textContent=document.documentElement.classList.contains('cls')?'Modern view':'Classic (Tally-style) view';const cs=live(ST.co).sort((a,b)=>(a.name||'').localeCompare(b.name||''));s.innerHTML=cs.length?cs.map(c=>'<option value="'+h(c.id)+'"'+(c.id===ST.cid?' selected':'')+'>'+h(c.name)+'</option>').join('')+'<option value="__new">+ Add business</option>':'<option>No business yet</option>';
@@ -449,7 +450,7 @@ function render(fromData){document.body.dataset.r=R;header();const ae=document.a
   if(ST.mode==='boot'||(ST.mode==='db'&&!ST.loaded)){V.innerHTML='<div class="load">Opening your books…<br><span class="ml">തുറക്കുന്നു…</span>'+(ST.slow?'<p>This is taking longer than usual. Check your internet connection.</p>'+(ST.mode==='boot'?'<p><button data-act="goLocal">Use on this phone only</button></p><p class="note">Entries made this way stay in this phone’s browser and don’t sync.</p>':''):'')+'</div>';return}
   if(ST.mode==='signin'){V.innerHTML=vSignin();return}
   if(!cur()&&R!=='companies'&&R!=='backup'){V.innerHTML=syncCards()+vWelcome();return}
-  const fn=VIEWS[R]||VIEWS.home;V.innerHTML=(R==='home'?syncCards()+bkNote():'')+(ST.dbNote?'<div class="warn">'+h(ST.dbNote)+'</div>':'')+fn();if(DESKQ.matches)V.querySelectorAll('.it[data-act],tr[data-act]').forEach(e=>e.tabIndex=0)}
+  const fn=VIEWS[R]||VIEWS.home;V.innerHTML=(R==='home'?syncCards()+bkNote():'')+(ST.dbNote?'<div class="warn">'+h(ST.dbNote)+'</div>':'')+fn();if(KB())V.querySelectorAll('.it[data-act],tr[data-act]').forEach(e=>e.tabIndex=0);if(R==='add'&&P.af&&KB()&&F){P.af=false;const f=F,el=f.t==='J'?$('#j_l0'):f.t==='C'?$('#f_b'):(f.t==='R'||f.t==='Y')?(f.b?$('#f_p'):$('#f_b')):$('#f_p');if(el)setTimeout(()=>{el.focus();el.select?.()},0)}}
 function renderView(){render()}
 
 /* ---------- install ---------- */
@@ -966,6 +967,23 @@ function tallyXmlText(from,to,o={}){const c=cur(),L=o.part==='v'?[]:ledgers(),vs
   return '<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>'+(o.part==='v'?'Vouchers':'All Masters')+'</REPORTNAME><STATICVARIABLES><SVCURRENTCOMPANY>'+xe(o.co||c.name)+'</SVCURRENTCOMPANY></STATICVARIABLES></REQUESTDESC><REQUESTDATA>\n'+out+'</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>'}
 
 
+
+/* ---------- create a ledger from inside a voucher (Alt+C, or "+ Create ledger" in the list) ---------- */
+let QL=null;
+function qlDefGroup(el){const id=el.dataset.list||el.getAttribute('list')||'',t=F?.t;if(id==='dl-sales')return 'Sales Accounts';if(id==='dl-purch')return 'Purchase Accounts';if(id==='dl-cb')return 'Bank Accounts';
+  if(el.id==='f_p'){if(t==='S'||t==='N')return 'Sundry Debtors';if(t==='P'||t==='D')return 'Sundry Creditors';if(t==='R')return 'Sundry Debtors';if(t==='Y')return 'Indirect Expenses';if(t==='C')return 'Bank Accounts'}return 'Indirect Expenses'}
+function qlOpen(el){if(!el)return;acClose();QL={el};let d=$('#hsnbox');if(!d){d=document.createElement('div');d.id='hsnbox';document.body.appendChild(d)}const nm=el.value.trim(),g=qlDefGroup(el);
+  d.innerHTML='<div class="hsnp" role="dialog" aria-label="Create ledger" id="qlp"><div class="row" style="align-items:center"><h3 style="margin:0;flex:1">Create ledger <span class="ml">പുതിയ ലെഡ്ജർ</span></h3><button class="sm" style="flex:none" data-act="qlClose">Esc</button></div><label for="ql_n">Name</label><input id="ql_n" value="'+h(byName(nm)?'':nm)+'"><label for="ql_g">Under (group)</label><select id="ql_g">'+grpOpts(g)+'</select>'+(gstOn()?'<label for="ql_gst">GSTIN (optional)</label><input id="ql_gst" maxlength="15" style="text-transform:uppercase">':'')+'<div class="row"><div><label for="ql_op">Opening balance ₹</label><input id="ql_op" inputmode="decimal" placeholder="0"></div><div style="flex:0 0 90px"><label for="ql_opt">Dr / Cr</label><select id="ql_opt"><option'+(NAT[g]==='L'||g==='Sundry Creditors'?'':' selected')+'>Dr</option><option'+(NAT[g]==='L'||g==='Sundry Creditors'?' selected':'')+'>Cr</option></select></div></div><button class="pri" data-act="qlSave" style="width:100%;margin-top:10px">Create ledger (Ctrl+S)</button><p class="note">Enter moves to the next box; Enter on the last box creates the ledger and puts it in the entry.</p></div>';d.hidden=false;setTimeout(()=>{const i=$('#ql_n');i.focus();i.select()},20)}
+function qlSave(){const n=($('#ql_n')?.value||'').trim();if(!n)return toast('Enter the ledger name',1);if(byName(n))return toast('A ledger with this name already exists',1);const gp=gPick($('#ql_g').value),gst=($('#ql_gst')?.value||'').trim().toUpperCase();
+  const id=nid('l');saveCo(ST.cid,{ledgers:{[id]:{n,g:gp.g,sg:gp.sg,gst,st:gst.length===15?gst.slice(0,2):'',op:r2(num($('#ql_op').value)),opt:$('#ql_opt').value,addr:'',sys:''}}});fillLists();
+  const el=QL?.el;qlClose();toast('Ledger “'+n+'” created');if(el&&document.body.contains(el)){el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();setTimeout(()=>{acClose();focusNext(el)},30)}}
+function qlClose(){const d=$('#hsnbox');if(d)d.hidden=true;const el=QL?.el;QL=null;if(el&&document.body.contains(el))el.focus()}
+document.addEventListener('keydown',e=>{if(!QL||!e.target.closest?.('#qlp'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();qlClose();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopImmediatePropagation();qlSave();return}
+  if(e.key==='Enter'&&e.target.matches('input,select')){e.preventDefault();e.stopImmediatePropagation();const A=[...document.querySelectorAll('#qlp input,#qlp select')],i=A.indexOf(e.target);if(i<A.length-1){A[i+1].focus();A[i+1].select?.()}else qlSave()}},true);
+document.addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&e.code==='KeyC'&&e.target.matches?.('#view input[list],#view input[data-list]')){e.preventDefault();e.stopImmediatePropagation();qlOpen(e.target)}},true);
+
 /* ---------- HSN finder ---------- */
 const HL=(window.HSN_LIST?.list||[]).map(([c,d,r,k])=>({c,d,r,k:(d+' '+(k||'')+' '+c).toLowerCase()}));
 const hsnB=(t,n,r)=>'<button type="button" class="hsnq" title="Find HSN / SAC" aria-label="Find HSN or SAC code" data-act="hsnFind" data-t="'+t+'" data-n="'+n+'" data-r="'+r+'">🔍</button>';
@@ -1370,7 +1388,7 @@ const ACT={
   coCancel(){P.edC=null;P.logoTmp=undefined;render()},coEdit(el){P.edC={...ST.co[el.dataset.id],id:el.dataset.id};P.logoTmp=undefined;render();scrollTo(0,0)},
   coPick(el){pickCo(el.dataset.id);go('home')},
   coDel(el){const id=el.dataset.id;if(P.cfmDel!=='c'+id){P.cfmDel='c'+id;render();return}P.cfmDel='';delCo(id)},
-  newV(el){F=newF(el.dataset.t);go('add')},setT(el){const keep=F;F=newF(el.dataset.t);if(keep){F.d=keep.d;F.nar=keep.nar}if(F.t==='R'||F.t==='Y'){F.b=lsGet('acc-lastb-'+ST.cid)||F.b}renderView()},
+  newV(el){F=newF(el.dataset.t);P.af=true;go('add')},setT(el){P.af=true;const keep=F;F=newF(el.dataset.t);if(keep){F.d=keep.d;F.nar=keep.nar}if(F.t==='R'||F.t==='Y'){F.b=lsGet('acc-lastb-'+ST.cid)||F.b}renderView()},
   addItem(){F.items.push({l:F.items[0]?.l||'',tx:'',r:gstOn()?(F.items.at(-1)?.r??18):0});renderView()},delItem(el){F.items.splice(+el.dataset.i,1);renderView()},
   addLine(){F.lines.push({l:'',dr:'',cr:''});renderView()},delLine(el){F.lines.splice(+el.dataset.i,1);renderView()},
   saveF(){saveF(false)},saveNew(){saveF(true)},createNeed,
@@ -1381,6 +1399,7 @@ const ACT={
   cbBook(){const c=inGroups('Cash-in-Hand','Bank Accounts')[0];if(c)P.lg=c.id;go('ledger')},
   bookT(el){P.t=el.dataset.t;P.lim=150;render()},
   deskMode(){const c=document.documentElement.classList.toggle('cls');try{localStorage.setItem('acc-desk',c?'classic':'modern')}catch(e){}render()},
+  qlSave,qlClose,
   hsnFind(el){hsnOpen(el.dataset.t,el.dataset.n,el.dataset.r)},hsnClose(){const d=$('#hsnbox');if(d)d.hidden=true;HF=null},
   hsnPick(el){const f=HF;ACT.hsnClose();if(!f)return;const t=$('#'+f.t);if(t){t.value=el.dataset.c;t.dispatchEvent(new Event('input',{bubbles:true}))}const r=f.r&&$('#'+f.r);if(r&&[...r.options].some(o=>o.value===el.dataset.r)){r.value=el.dataset.r;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))}toast('HSN '+el.dataset.c+' added'+(r?' with '+el.dataset.r+'% GST':''))},
   selOn(){P.sel=new Set();P.cfmDel='';render()},selOff(){P.sel=null;P.cfmDel='';render()},
@@ -1432,22 +1451,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('.kb');if(!b)retu
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.it,tr[data-act]')){e.preventDefault();e.target.click()}});
 const FK={F4:'C',F5:'Y',F6:'R',F7:'J',F8:'S',F9:'P'};
 function fkey(k,ctrl){if(ctrl&&k==='F8')k='N';else if(ctrl&&k==='F9')k='D';else k=FK[k];if(!k||!cur())return false;ACT.newV({dataset:{t:k}});return true}
-document.addEventListener('keydown',e=>{if(!DESKQ.matches)return;
+document.addEventListener('keydown',e=>{if(!KB())return;
   if(/^F[4-9]$/.test(e.key)&&!e.altKey&&!e.metaKey){if(fkey(e.key,e.ctrlKey))e.preventDefault();return}
   const inF=e.target.matches?.('input,select,textarea,[contenteditable]');
   if(R==='home'&&CLS()&&!inF&&!e.altKey&&!e.ctrlKey&&!e.metaKey){const A=[...document.querySelectorAll('#gw a')];if(!A.length)return;
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();P.gw=((P.gw||0)+(e.key==='ArrowDown'?1:-1)+A.length)%A.length;A.forEach((a,i)=>a.classList.toggle('on',i===P.gw));return}
     if(e.key==='Enter'){e.preventDefault();A[P.gw||0]?.click();return}
     if(/^[a-z]$/i.test(e.key)&&runKey(e.key.toLowerCase())){e.preventDefault();return}}
-  if(e.key==='Enter'&&CLS()&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&e.target.matches('#view input:not([type=file]):not([data-p]),#view select')&&['add','inv','ledgers','items','companies'].includes(R)){e.preventDefault();if(lineEnter(e.target))return;focusNext(e.target)}
-  if(e.key.toLowerCase()==='d'&&e.ctrlKey&&!e.altKey&&CLS()&&['add','inv'].includes(R)){const r=rowOf(e.target);if(r&&r.arr.length>1){e.preventDefault();r.arr.splice(r.k,1);renderView();refocus(r.first+Math.min(r.k,r.arr.length-1))}return}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&e.target.matches('#view input:not([type=file]):not([data-p]),#view select')&&['add','inv','ledgers','items','companies'].includes(R)){e.preventDefault();if(lineEnter(e.target))return;focusNext(e.target)}
+  if(((e.key==='Backspace'&&!e.ctrlKey&&!e.altKey)||(e.key==='Enter'&&e.shiftKey))&&e.target.matches('#view input:not([type=file]):not([data-p]),#view select')&&['add','inv','ledgers','items','companies'].includes(R)){const t=e.target;const empty=t.tagName==='SELECT'||t.type==='checkbox'||t.type==='date'||!String(t.value||'').length||t.dataset.nav==='1';if(e.key==='Enter'||empty){const all=focusables(),i=all.indexOf(t);if(i>0){e.preventDefault();navTo(all[i-1])}}return}
+  if(e.key.toLowerCase()==='d'&&e.ctrlKey&&!e.altKey&&['add','inv'].includes(R)){const r=rowOf(e.target);if(r&&r.arr.length>1){e.preventDefault();r.arr.splice(r.k,1);renderView();refocus(r.first+Math.min(r.k,r.arr.length-1))}return}
   if(e.key==='F2'&&!e.altKey){const d=$('#f_d')||$('#v_d')||$('#p_from')||$('#p_as');if(d){e.preventDefault();d.focus()}return}
   if(e.key==='F3'&&!e.altKey){e.preventDefault();$('#cosel')?.focus();return}
   if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.altKey&&!e.ctrlKey&&R!=='home'&&(e.target.matches?.('.it[data-act],tr[data-act]')||e.target===document.body)){const A=[...document.querySelectorAll('#view .it[data-act],#view tr[data-act]')].filter(x=>x.offsetParent);if(!A.length)return;const i=A.indexOf(e.target);e.preventDefault();const n=i<0?0:Math.max(0,Math.min(A.length-1,i+(e.key==='ArrowDown'?1:-1)));A[n].focus();A[n].scrollIntoView({block:'nearest'})}});
 const FOCQ='#view input:not([type=hidden]):not([type=file]):not([disabled]),#view select:not([disabled]),#view textarea:not([disabled])';
 function focusables(){return [...document.querySelectorAll(FOCQ)].filter(x=>x.offsetParent&&!x.closest('#hsnbox'))}
-function focusNext(t){const all=focusables(),i=all.indexOf(t);if(i>=0&&i<all.length-1){all[i+1].focus();all[i+1].select?.()}else (document.querySelector('#view .sticky-save .pri')||document.querySelector('#view button.pri'))?.focus()}
-function refocus(id){setTimeout(()=>{const x=document.getElementById(id);if(x){x.focus();x.select?.()}},0)}
+function navTo(x){x.focus();try{x.select?.()}catch(e){}if(x.value)x.dataset.nav='1'}
+document.addEventListener('input',e=>{if(e.target.dataset?.nav)delete e.target.dataset.nav},true);document.addEventListener('focusout',e=>{if(e.target.dataset?.nav)delete e.target.dataset.nav});
+function focusNext(t){const all=focusables(),i=all.indexOf(t);if(i>=0&&i<all.length-1){navTo(all[i+1])}else (document.querySelector('#view .sticky-save .pri')||document.querySelector('#view button.pri'))?.focus()}
+function refocus(id){setTimeout(()=>{const x=document.getElementById(id);if(x)navTo(x)},0)}
 function rowOf(t){const d=t?.dataset||{};
   if(d.i!=null&&F)return {arr:F.items,k:+d.i,first:'i_l',add:'addItem',end:t.id==='i_tx'+d.i,key:'i'};
   if(d.j!=null&&F)return {arr:F.lines,k:+d.j,first:'j_l',add:'addLine',end:t.id==='j_l'+d.j,key:'j'};
@@ -1463,23 +1485,25 @@ function lineEnter(t){const r=rowOf(t);if(!r)return false;
   return false}
 /* keyboard list for ledger / party boxes (replaces the browser's own suggestion list on the computer) */
 let AC=null;
-function acOpen(el){if(!CLS())return;const id=el.getAttribute('list')||el.dataset.list;if(!id)return;if(el.getAttribute('list')){el.dataset.list=id;el.removeAttribute('list')}AC={el,id,i:-1};acDraw()}
+function acOpen(el){if(!KB())return;const id=el.getAttribute('list')||el.dataset.list;if(!id)return;if(el.getAttribute('list')){el.dataset.list=id;el.removeAttribute('list')}AC={el,id,i:-1};acDraw()}
 function acDraw(){if(!AC)return;const {el,id}=AC,dl=document.getElementById(id);if(!dl||!document.body.contains(el))return acClose();const q=el.value.trim().toLowerCase();
   const O=[...dl.options].map(o=>({v:o.value,l:o.label&&o.label!==o.value?o.label:(o.textContent!==o.value?o.textContent:'')}));
   let L=q?O.filter(o=>o.v.toLowerCase().includes(q)).sort((a,b)=>(b.v.toLowerCase().startsWith(q)-a.v.toLowerCase().startsWith(q))||a.v.localeCompare(b.v)):O.slice().sort((a,b)=>a.v.localeCompare(b.v));L=L.slice(0,14);AC.L=L;
-  if(AC.i>=L.length)AC.i=L.length-1;if(q&&AC.i<0&&L.length)AC.i=0;
+  const mxi=id!=='dl-items'?L.length:L.length-1;if(AC.i>mxi)AC.i=mxi;if(q&&AC.i<0&&L.length)AC.i=0;
   let b=$('#acbox');if(!b){b=document.createElement('div');b.id='acbox';document.body.appendChild(b);b.addEventListener('mousedown',e=>{const it=e.target.closest('[data-ai]');if(!it)return;e.preventDefault();AC.i=+it.dataset.ai;acPick()})}
   const r=el.getBoundingClientRect();b.style.left=r.left+'px';b.style.top=(r.bottom+2)+'px';b.style.width=Math.max(r.width,320)+'px';
   const lbl=el.closest('.irow,.jrow,div')?.querySelector('label')?.textContent||'';
-  b.innerHTML='<div class="ach">List of '+(id==='dl-cb'?'cash and bank':id==='dl-sales'?'sales ledgers':id==='dl-purch'?'purchase and expense ledgers':id==='dl-items'?'items':'ledgers')+'<span>↑↓ Enter · Esc</span></div>'+(L.length?L.map((o,i)=>'<div class="aci'+(i===AC.i?' on':'')+'" data-ai="'+i+'"><b>'+h(o.v)+'</b>'+(o.l?'<span>'+h(o.l)+'</span>':'')+'</div>').join(''):'')+(q&&!O.some(o=>o.v.toLowerCase()===q)?'<div class="acn">New: <b>'+h(el.value.trim())+'</b> (created when you save)</div>':'');b.hidden=false;
+  b.innerHTML='<div class="ach">List of '+(id==='dl-cb'?'cash and bank':id==='dl-sales'?'sales ledgers':id==='dl-purch'?'purchase and expense ledgers':id==='dl-items'?'items':'ledgers')+'<span>↑↓ Enter · Esc</span></div>'+(L.length?L.map((o,i)=>'<div class="aci'+(i===AC.i?' on':'')+'" data-ai="'+i+'"><b>'+h(o.v)+'</b>'+(o.l?'<span>'+h(o.l)+'</span>':'')+'</div>').join(''):'')+(q&&!O.some(o=>o.v.toLowerCase()===q)?'<div class="acn">New: <b>'+h(el.value.trim())+'</b> (created when you save)</div>':'')+(id!=='dl-items'?'<div class="aci acc'+(AC.i===L.length?' on':'')+'" data-ai="'+L.length+'"><b>+ Create ledger</b><span>Alt+C</span></div>':'');b.hidden=false;
   b.querySelector('.aci.on')?.scrollIntoView({block:'nearest'})}
-function acPick(){if(!AC)return;const o=AC.L?.[AC.i];if(o){AC.el.value=o.v;AC.el.dispatchEvent(new Event('input',{bubbles:true}))}acClose()}
+function acPick(){if(!AC)return;if(AC.id!=='dl-items'&&AC.i===(AC.L||[]).length){qlOpen(AC.el);return}const o=AC.L?.[AC.i];if(o){AC.el.value=o.v;AC.el.dispatchEvent(new Event('input',{bubbles:true}))}acClose()}
 function acClose(){AC=null;const b=$('#acbox');if(b)b.hidden=true}
 document.addEventListener('focusin',e=>{if(e.target.matches?.('input[list],input[data-list]'))acOpen(e.target);else if(AC&&e.target!==AC.el)acClose()});
 document.addEventListener('focusout',e=>{if(AC&&e.target===AC.el)setTimeout(()=>{if(AC&&document.activeElement!==AC.el)acClose()},120)});
 document.addEventListener('input',e=>{if(AC&&e.target===AC.el){AC.i=-1;acDraw()}},true);
 document.addEventListener('keydown',e=>{if(!AC||e.target!==AC.el)return;const L=AC.L||[];
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();if(!L.length)return;AC.i=e.key==='ArrowDown'?Math.min(L.length-1,AC.i+1):Math.max(0,AC.i-1);acDraw();return}
+  const mx=AC.id!=='dl-items'?L.length:L.length-1;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();if(mx<0)return;AC.i=e.key==='ArrowDown'?Math.min(mx,AC.i+1):Math.max(0,AC.i-1);acDraw();return}
+  if((e.key==='Enter'||e.key==='Tab')&&AC.id!=='dl-items'&&AC.i===L.length){e.preventDefault();e.stopImmediatePropagation();qlOpen(AC.el);return}
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();acClose();return}
   if((e.key==='Enter'||e.key==='Tab')&&AC.i>=0&&L[AC.i]){const el=AC.el;const o=L[AC.i];if(el.value!==o.v){el.value=o.v;el.dispatchEvent(new Event('input',{bubbles:true}))}acClose();return}
   if(e.key==='Enter'||e.key==='Tab')acClose()},true);
