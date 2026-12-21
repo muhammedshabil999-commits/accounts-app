@@ -5,26 +5,40 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
     function me() { return request.auth.token.email.lower(); }
+    // Only emails approved by the app owner can use the app (access/{email}); the owner is always allowed.
+    function isAdmin() { return signedIn() && me() == 'muhammedshabil999@gmail.com'; }
+    function approved() { return isAdmin() || (signedIn() && exists(/databases/$(database)/documents/access/$(me()))); }
+
+    match /access/{em} {
+      allow read: if signedIn() && (isAdmin() || em == me());
+      allow write: if isAdmin();
+    }
+    // Access requests: a signed-in user can ask once for their own account; only the owner can list or clear them.
+    match /requests/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.email == me();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
 
     // Owner-only tools (project reports): each Google account can read and write only its own private folder.
     match /private/{uid}/{doc=**} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read, write: if approved() && request.auth.uid == uid;
     }
 
     match /businesses/{cid} {
-      allow read: if signedIn() && me() in resource.data.members;
-      allow create: if signedIn()
+      allow read: if approved() && me() in resource.data.members;
+      allow create: if approved()
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.members == [me()];
-      allow update: if signedIn() && me() in resource.data.members
+      allow update: if approved() && me() in resource.data.members
         && request.resource.data.owner == resource.data.owner
         && (request.resource.data.members == resource.data.members
             || resource.data.owner == request.auth.uid
             || request.resource.data.members == resource.data.members.removeAll([me()]));
-      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+      allow delete: if approved() && resource.data.owner == request.auth.uid;
 
       match /vb/{bid} {
-        allow read, write: if signedIn()
+        allow read, write: if approved()
           && me() in get(/databases/$(database)/documents/businesses/$(cid)).data.members;
       }
     }
