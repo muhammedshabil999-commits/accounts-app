@@ -210,7 +210,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='23';
+let toastT;const APPV='24';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -1024,10 +1024,10 @@ VIEWS.import=()=>{const cb=inGroups('Bank Accounts','Cash-in-Hand');let x='<h1>B
   if(!IMP?.rows)return x+'<p class="note">Excel, CSV or PDF. PDFs that are only pictures of pages are read with OCR, which takes a while; lines whose balance doesn’t add up are marked for you to check. Excel and CSV work with the usual columns: Date, Narration or Description, Withdrawal or Debit, Deposit or Credit. A Category column, like in the HDFC files sorted earlier, is used when its words match a ledger name.</p>';
   const R2=IMP.rows,sel=R2.filter(r=>r.on&&!r.dup),ready=sel.filter(r=>byName(r.l));
   const nf=R2.filter(r=>r.flag&&!r.dup).length;x+='<h2>'+R2.length+' lines from '+h(IMP.file)+'</h2>'+(nf?'<div class="warn">'+nf+' line'+(nf>1?'s':'')+' marked <b>check</b>: the amount doesn’t match the running balance, so the PDF may have been read wrong there. Fix the amount or In/Out, then tick the line to include it.</div>':'')+'<p class="note">'+R2.filter(r=>r.dup).length+' already posted · '+R2.filter(r=>!r.dup&&!byName(r.l)).length+' without a ledger · in ₹'+fm(R2.reduce((s,r)=>s+r.dep,0))+' · out ₹'+fm(R2.reduce((s,r)=>s+r.wd,0))+'</p>';
-  x+='<div class="card"><div class="row"><div><label for="im_all">Ledger for lines left blank</label><input id="im_all" list="dl-all" autocomplete="off" placeholder="e.g. Suspense"></div><button data-act="impFill" style="flex:0 0 auto">Fill blanks</button></div><div class="row" style="margin-top:8px"><button class="sm" data-act="impRules">Apply rules again</button><button class="sm" data-go="rules">Edit rules</button></div></div>';
+  x+='<div class="card"><div class="row"><div><label for="im_all">Ledger for lines left blank</label><input id="im_all" list="dl-all" autocomplete="off" placeholder="e.g. Suspense"></div><button data-act="impFill" style="flex:0 0 auto">Fill blanks</button></div><div class="row" style="margin-top:8px"><button class="sm" data-act="impRules">Apply rules again</button><button class="sm" data-go="rules">Edit rules</button></div><label class="chk"><input type="checkbox" data-act="upiTog"'+(upiAuto()?' checked':'')+'> Make a party ledger from the name in UPI lines</label></div>';
   x+='<div class="card imp" style="padding:6px 8px"><table class="stack"><thead><tr><th></th><th>Date</th><th>Narration</th><th class="n">Amount</th><th>Ledger</th></tr></thead><tbody>'+R2.map((r,i)=>'<tr class="'+(r.dup?'dup':'')+'"><td><input type="checkbox" aria-label="Include line" data-ri="'+i+'" data-rk="on"'+(r.on&&!r.dup?' checked':'')+(r.dup?' disabled':'')+'></td><td>'+h(dfmt(r.d))+(r.dup?' <span class="tag">posted</span>':'')+'</td><td style="font-size:13px;word-break:break-word">'+h(r.nar)+'</td><td class="n '+(r.dep?'pos':'neg')+'">'+(r.flag&&!r.dup?'<span class="tag Y" title="'+h(r.flag)+'">check</span><input data-ri="'+i+'" data-rk="amt" inputmode="decimal" value="'+h(r.dep||r.wd)+'" aria-label="Amount" style="margin:4px 0"><select data-ri="'+i+'" data-rk="dir" aria-label="In or out"><option value="out"'+(r.dep?'':' selected')+'>Out</option><option value="in"'+(r.dep?' selected':'')+'>In</option></select>':(r.dep?'+'+fm(r.dep):'−'+fm(r.wd)))+'</td><td><input data-ri="'+i+'" data-rk="l" list="dl-all" autocomplete="off" value="'+h(r.l)+'" aria-label="Ledger"></td></tr>').join('')+'</tbody></table></div>';
   const unknown=[...new Set(sel.map(r=>r.l.trim()).filter(n=>n&&!byName(n)))];
-  if(unknown.length)x+='<div class="warn">'+unknown.length+' ledger name'+(unknown.length>1?'s are':' is')+' new: '+h(unknown.slice(0,6).join(', '))+(unknown.length>6?'…':'')+'. They’ll be created under Suspense Account; change the group later in Ledgers.</div>';
+  if(unknown.length)x+='<div class="warn">'+unknown.length+' ledger name'+(unknown.length>1?'s are':' is')+' new: '+h(unknown.slice(0,6).join(', '))+(unknown.length>6?'…':'')+'. Names read from UPI become party ledgers (Sundry Debtors for money in, Sundry Creditors for money out); others go under Suspense Account. Change the group later in Ledgers.</div>';
   return x+'<div class="sticky-save"><button class="pri" data-act="impPost">Post selected lines</button><button data-act="impClear">Cancel</button></div>'};
 let XP=null;function loadX(){if(window.XLSX)return Promise.resolve();return XP||(XP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>{XP=null;rej(new Error('Excel reader could not load'))};document.head.append(s)}))}
 function pd(x){if(x==null||x==='')return null;if(typeof x==='number'){if(x>20000&&x<80000){const d=new Date(Math.round((x-25569)*864e5));return isoOf(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}return null}
@@ -1060,13 +1060,21 @@ async function impFile(file){if(/\.pdf$/i.test(file.name)||file.type==='applicat
     if(!out.length){toast('No dated lines with amounts found.',1);return}
     IMP={...(IMP||{}),file:file.name,rows:out,bank:$('#im_b')?.value||IMP?.bank||''};impSuggest(true);markDup();render();toast(out.length+' lines read')}
   catch(e){console.error(e);toast('This file couldn’t be read. Try saving it as .xlsx or .csv.',1)}}
-function impSuggest(all){const rs=rules();for(const r of IMP.rows){if(r.man&&!all)continue;if(r.man)continue;const n=r.nar.toUpperCase();let l='';for(const x of rs)if(n.includes(x.k.toUpperCase())&&LID(x.l)){l=LID(x.l).n;break}if(!l&&r.cat){const L=byName(r.cat);if(L)l=L.n}r.l=l}}
+const UPI_SKIP=/^(UPI|UPIAR|UPIAB|UPIIN|UPIOUT|UPI ?CR|UPI ?DR|DR|CR|IN|OUT|P2A|P2M|P2P|PAY|PAYMENT|PAYMENT FROM PHONEPE|SENT|SENT USING PAYTM UPI|RECEIVED|TRANSFER|BY|TO|FROM|NA|N\.A\.?|NO REMARKS|COLLECT|REQUEST|UPI TRANSACTION|MOB|NEFT|IMPS|REV|REVERSAL|BY TRANSFER|TO TRANSFER|PAID VIA .*|OK)$/i;
+function upiParty(nar){const n=String(nar||'');if(!/\bUPI/i.test(n))return null;const vpa=(n.match(/[A-Za-z0-9._]{2,}@[A-Za-z]{2,}/)||[''])[0].toLowerCase();
+  const toks=n.replace(/[A-Za-z0-9._]{2,}@[A-Za-z]{2,}/g,'/').split(/[\/|:]|\s-\s|-(?=\S)/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);
+  let name='';for(const t of toks){if(UPI_SKIP.test(t)||/^\d[\d\s]*$/.test(t)||/\d{5,}/.test(t)||/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(t)||/^[A-Z]{4}\d?$/.test(t)||t.replace(/[^A-Za-z]/g,'').length<3||/UPI/i.test(t))continue;name=t;break}
+  if(!name&&vpa){const u=vpa.split('@')[0].replace(/[0-9._-]+/g,' ').trim();if(u.length>=3)name=u}
+  if(!name)return null;name=name.replace(/[^A-Za-z0-9 &.'()-]/g,' ').replace(/[-.\s]+$/,'').replace(/\s+/g,' ').trim().toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());return name.length>=3?{name,vpa}:null}
+const upiAuto=()=>lsGet('acc-upiled')!=='off';
+function upiLedger(u){if(u.vpa){const L=ledgers().find(l=>String(l.vpa||'').split(',').includes(u.vpa));if(L)return L}return byName(u.name)}
+function impSuggest(all){const rs=rules();for(const r of IMP.rows){if(r.man&&!all)continue;if(r.man)continue;const n=r.nar.toUpperCase();let l='';for(const x of rs)if(n.includes(x.k.toUpperCase())&&LID(x.l)){l=LID(x.l).n;break}if(!l&&r.cat){const L=byName(r.cat);if(L)l=L.n}r.upi=null;if(!l&&upiAuto()){const u=upiParty(r.nar);if(u){const L=upiLedger(u);l=L?L.n:u.name;if(!L)r.upi=u;else if(u.vpa&&!String(L.vpa||'').split(',').includes(u.vpa))r.upi={...u,add:L.id}}}r.l=l}}
 function dupKey(d,a,ref,nar){return d+'|'+r2(a)+'|'+(ref&&!/^0+$/.test(ref)?ref:nar.slice(0,40))}
 function markDup(){const bank=byName(IMP.bank);const keys=new Set();if(bank)for(const v of allV())if(v.src==='bank'&&v.b===bank.id)keys.add(dupKey(v.d,v.a,v.ref,v.nar));for(const r of IMP.rows)r.dup=keys.has(dupKey(r.d,r.dep||r.wd,r.ref,r.nar))}
 function impPost(){const bn=String($('#im_b')?.value||IMP.bank||'').trim();if(!bn)return toast('Enter the bank ledger',1);const pt={};let bank=byName(bn);
   if(!bank){const id=nid('l');pt[id]={n:bn,g:'Bank Accounts',gst:'',st:'',op:0,opt:'Dr',sys:''}}
   const sel=IMP.rows.filter(r=>r.on&&!r.dup&&r.l.trim());if(!sel.length)return toast('No lines with a ledger to post',1);
-  const made={};for(const r of sel){const n=r.l.trim();if(!byName(n)&&!made[n.toLowerCase()]){const id=nid('l');made[n.toLowerCase()]=id;pt[id]={n,g:'Suspense Account',gst:'',st:'',op:0,opt:'Dr',sys:''}}}
+  const made={},vp={};for(const r of sel){const n=r.l.trim();const u=r.upi&&r.upi.name.toLowerCase()===n.toLowerCase()?r.upi:null;if(u?.add&&u.vpa){const L=LID(u.add);vp[u.add]=[...new Set([...(vp[u.add]||String(L?.vpa||'').split(',').filter(Boolean)),u.vpa])]}if(!byName(n)&&!made[n.toLowerCase()]){const id=nid('l');made[n.toLowerCase()]=id;pt[id]={n,g:u?(r.dep?'Sundry Debtors':'Sundry Creditors'):'Suspense Account',gst:'',st:'',op:0,opt:'Dr',sys:'',...(u?.vpa?{vpa:u.vpa}:{})}}else if(made[n.toLowerCase()]&&u?.vpa){const o=pt[made[n.toLowerCase()]];o.vpa=[...new Set([...String(o.vpa||'').split(',').filter(Boolean),u.vpa])].join(',')}}for(const [id,a] of Object.entries(vp))pt[id]={...(pt[id]||{}),vpa:a.join(',')};
   if(Object.keys(pt).length)saveCo(ST.cid,{ledgers:pt});bank=byName(bn);
   const vs=sel.map((r,k)=>({id:nid('v'),t:r.dep?'R':'Y',d:r.d,no:'',p:byName(r.l).id,b:bank.id,a:r.dep||r.wd,nar:r.nar.slice(0,200),ref:r.ref,src:'bank',c:Date.now()+k}));
   saveVouchers(vs);IMP.bank=bn;markDup();toast(vs.length+' entries posted');render()}
@@ -1144,7 +1152,7 @@ const ACT={
   addRule(){const k=$('#r_k').value.trim(),l=byName($('#r_l').value);if(!k)return toast('Enter the words to look for',1);if(!l)return toast('Pick an existing ledger',1);saveCo(ST.cid,{rules:{[nid('r')]:{k,l:l.id}}});toast('Rule added');render()},
   delRule(el){saveCo(ST.cid,{rules:{[el.dataset.id]:null}});render()},
   impFill(){const n=$('#im_all').value.trim();if(!n)return;IMP.rows.forEach(r=>{if(!r.dup&&!r.l.trim()){r.l=n;r.man=true}});render()},
-  impRules(){impSuggest(false);render()},gstr1Dl,tallyXml,tallyXl,pjXl,printNow(){window.print()},
+  impRules(){impSuggest(false);render()},upiTog(el){lsSet('acc-upiled',el.checked?'on':'off');impSuggest(false);render()},gstr1Dl,tallyXml,tallyXl,pjXl,printNow(){window.print()},
   pjNew(){P.pj={...pjNew(),cid:ST.cid};go('project')},pjOpen(el){P.pj={...PRJ[el.dataset.id],id:el.dataset.id};go('project')},pjBack(){go('project')},pjView(){go('pjreport')},
   pjFill(){pjFill(P.pj);render()},
   pjSave(){const p=P.pj;if(!String(p.name||'').trim())return toast('Enter the project name',1);const id=p.id||nid('pj');p.id=id;const {id:_,...o}=p;o.cid=ST.cid;o.updated=Date.now();PRJ[id]=o;
@@ -1253,7 +1261,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     if(!busy())location.reload();else{toast('App updated. It will refresh when you finish this entry.');addEventListener('hashchange',()=>{if(!busy())location.reload()})}});
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(e=>console.warn('SW',e)))}
 try{navigator.storage?.persist?.()}catch(e){}
-window._acc={vParse,vApply,tallyXmlText,gstr1Json,saveVouchers,nid,cur,today,P,ledgers}; // for tests
+window._acc={upiParty,vParse,vApply,tallyXmlText,gstr1Json,saveVouchers,nid,cur,today,P,ledgers}; // for tests
 }
 </script>
 </body>
