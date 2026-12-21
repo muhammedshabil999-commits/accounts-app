@@ -303,48 +303,50 @@ html.cls tr[data-act]:hover td,html.cls tr[data-act]:focus td{background:light-d
 /* professional report print */
 .prsig,.prft{display:none}
 @media print{
-html.prrep body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html.prrep body,html.prrep #view{font-family:Geist,"Segoe UI",Roboto,Arial,sans-serif!important;color:#16202b;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums}
 html.prrep body{page:rep}
 @page rep{margin:12mm 11mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial,sans-serif;color:#555}@bottom-left{content:"Zerobal";font:9px Arial,sans-serif;color:#999}}
 html.prrep .prhead{display:block!important;border:0;margin:0 0 10px;padding:0}
-html.prrep .lh{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;border-bottom:2px solid #1f2937;padding-bottom:6px;font-size:10.5px;line-height:1.45;color:#333}
+html.prrep .lh{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;border-bottom:2.5px solid #14304f;padding-bottom:8px;font-size:9.5px;line-height:1.5;color:#5b6674}
 html.prrep .lh img{max-height:52px;max-width:120px;object-fit:contain}
-html.prrep .lhn{font-size:19px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#111}
-html.prrep .lhi{font-size:10px;color:#444}
-html.prrep .prtt{text-align:center;margin:8px 0 4px;border-bottom:.6px solid #9ca3af;padding-bottom:6px}
-html.prrep .prt{font-size:14.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-html.prrep .prp{font-size:10.5px;color:#333;margin-top:2px}
+html.prrep .lhn{font-size:19px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#14304f;margin-bottom:2px}
+html.prrep .lhi{font-size:9.5px;color:#16202b;font-weight:500}
+html.prrep .prtt{text-align:center;margin:10px 0 8px}
+html.prrep .prt{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#14304f;border-bottom:1px solid #14304f;padding:0 6px 3px}
+html.prrep .prp{font-size:9.5px;color:#5b6674;margin-top:4px;letter-spacing:.02em}
 html.prrep #view h1,html.prrep #view .sub,html.prrep #view .ml,html.prrep #view label,html.prrep #view input,html.prrep #view select,html.prrep #view textarea,html.prrep #view button,html.prrep #view .chips,html.prrep #view .chip,html.prrep #view .note,html.prrep #view .row:empty,html.prrep #view .warn,html.prrep #view .mic,html.prrep #view details>summary{display:none!important}
 html.prrep #view .card{border:0!important;box-shadow:none!important;padding:0!important;margin:6px 0!important;background:#fff!important;border-radius:0!important}
 html.prrep #view .scroll{overflow:visible!important}
-html.prrep #view .hero{background:#fff!important;color:#111!important;border:1px solid #9ca3af;border-radius:0;box-shadow:none;padding:6px 10px;margin:6px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
-html.prrep #view .hero *{color:#111!important;background:none!important}
+html.prrep #view .hero{background:#f5f7fa!important;color:#16202b!important;border:0;border-left:3px solid #14304f;border-radius:0;box-shadow:none;padding:7px 12px;margin:6px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+html.prrep #view .hero *{color:#16202b!important;background:none!important}
 html.prrep #view .hero .big{font-size:15px}
 html.prrep #view .hero .sub{display:inline!important;font-size:10.5px}
 html.prrep #view .tfh{display:none}
 html.prrep #view .tft .ts td{font-size:9.5px;padding-inline-start:16px}
 html.prrep #view .tft td,html.prrep #view .tft th{padding:3px 6px}
-html.prrep #view h2,html.prrep #view h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px;color:#111}
-html.prrep #view table{font-size:10.5px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+html.prrep #view h2,html.prrep #view h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px;color:#14304f;border-left:3px solid #14304f;padding-left:7px}
+html.prrep #view table{font-size:10px!important;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 html.prrep #view thead{display:table-header-group}
 html.prrep #view tfoot{display:table-footer-group}
 html.prrep #view tr{break-inside:avoid}
-html.prrep #view th{background:#eef1f5!important;color:#111!important;font-weight:700;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;border-top:1px solid #6b7280;border-bottom:1px solid #6b7280;padding:4px 6px}
-html.prrep #view td{padding:3px 6px;border-bottom:.5px solid #e5e7eb;color:#111}
+html.prrep #view th{background:#14304f!important;color:#fff!important;font-weight:600;font-size:8.5px;text-transform:uppercase;letter-spacing:.08em;border:0;padding:6px 7px}
+html.prrep #view td{padding:4px 7px;border-bottom:1px solid #e6eaef;color:#16202b}
+html.prrep #view tbody tr:nth-child(even) td{background:#f7f9fb}
+html.prrep #view th:empty{background:transparent!important;padding:0!important}
 html.prrep #view td.n,html.prrep #view th.n{text-align:right;white-space:nowrap}
-html.prrep #view tr.grp td{font-weight:700;background:#f8fafc!important}
-html.prrep #view tr.tot td,html.prrep #view tfoot td{font-weight:700;border-top:1px solid #111;border-bottom:3px double #111;background:#fff!important}
+html.prrep #view tr.grp td{font-weight:700;background:#eaf0f6!important;color:#14304f}
+html.prrep #view tr.tot td,html.prrep #view tfoot td{font-weight:700;border-top:1.5px solid #14304f;border-bottom:3px double #14304f;background:#fff!important;color:#14304f}
 html.prrep #view .mut,html.prrep #view .tag{color:#555!important;background:none!important;border:0!important;padding:0!important}
 html.prrep #view .neg{color:#111!important}
 html.prrep #view .list .it{break-inside:avoid;border-bottom:.5px solid #e5e7eb;padding:3px 0}
-html.prrep #view .tf{border:1px solid #6b7280}
-html.prrep #view .tf>table+table{border-left:1px solid #6b7280}
-html.prrep .prsig{display:flex!important;justify-content:space-between;gap:20px;margin-top:38px;font-size:10.5px;break-inside:avoid}
+html.prrep #view .tf{border:1px solid #c9d2dc}
+html.prrep #view .tf>table+table{border-left:1px solid #c9d2dc}
+html.prrep .prsig{display:flex!important;justify-content:space-between;gap:20px;margin-top:42px;font-size:9.5px;color:#5b6674;break-inside:avoid}
 html.prrep .prsig>div{flex:1;text-align:center}
-html.prrep .prsig span{display:block;border-top:.8px solid #111;margin:0 10px 4px}
+html.prrep .prsig span{display:block;border-top:1px solid #16202b;margin:0 10px 4px}
 html.prrep .prsig>div:last-child{text-align:right}
 html.prrep .prsig>div:last-child span{margin-left:30%}
-html.prrep .prft{display:block!important;margin-top:14px;font-size:9px;color:#666;text-align:center;border-top:.5px solid #d1d5db;padding-top:4px}
+html.prrep .prft{display:block!important;margin-top:16px;font-size:8px;color:#8a95a3;text-align:center;border-top:1px solid #e6eaef;padding-top:5px;letter-spacing:.04em}
 }
 
 /* Tally-style boxed invoice */
@@ -364,6 +366,39 @@ html.prrep .prft{display:block!important;margin-top:14px;font-size:9px;color:#66
 .tiv .tvcg{text-align:center;font-size:10.5px;margin-top:4px}
 .tiv.a5{font-size:9.5px}.tiv.a5 .tvi tr.fill td{height:40px}
 @media print{.tiv{break-inside:auto}.tiv .tvi tr{break-inside:avoid}}
+
+/* professional invoice */
+.piv{--pn:#14304f;--pl:#d5dce4;--pg:#5b6674;--pz:#f5f7fa;font-family:Geist,"Segoe UI",Roboto,Arial,sans-serif!important;font-size:10.5px!important;line-height:1.45;color:#16202b;font-variant-numeric:tabular-nums;padding:2px}
+.piv table{border-collapse:collapse;width:100%;font-size:inherit!important}.piv td,.piv th{border:0;vertical-align:top}
+.piv .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:10px;border-bottom:2.5px solid var(--pn)}
+.piv .phl{display:flex;gap:12px;align-items:flex-start}.piv .plogo{max-height:58px;max-width:120px;object-fit:contain}
+.piv .pco{font-size:19px;font-weight:700;color:var(--pn);letter-spacing:.01em;line-height:1.2;margin-bottom:3px}
+.piv .pad{font-size:9.5px;color:var(--pg);line-height:1.5}.piv .pad b{color:#16202b;font-weight:600}.piv .pad i{font-style:normal;color:#b6bfca;margin:0 6px}
+.piv .phr{text-align:right;flex:none}.piv .ptt{font-size:18px;font-weight:700;letter-spacing:.14em;color:var(--pn)}
+.piv .pcp{display:inline-block;margin-top:5px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--pn);border:1px solid var(--pn);border-radius:3px;padding:2px 7px}
+.piv .pinfo{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin:12px 0 10px}
+.piv .pbill{border-left:3px solid var(--pn);padding:2px 0 2px 10px}
+.piv .plb{font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--pg);margin-bottom:2px}
+.piv .pnm{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.piv .pmeta{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--pl);border-radius:4px;overflow:hidden;align-self:start}
+.piv .pm{padding:5px 8px;border-bottom:1px solid var(--pl)}.piv .pm:nth-child(odd){border-right:1px solid var(--pl)}.piv .pm span{display:block;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--pg)}.piv .pm b{font-size:11px}
+.piv .pirn{font-size:8.5px;color:var(--pg);word-break:break-all;margin:-4px 0 8px}
+.piv .pit th{background:var(--pn)!important;color:#fff!important;font-size:8.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:6px 7px;text-align:left}
+.piv .pit td{padding:6px 7px;border-bottom:1px solid var(--pl)}.piv .pit tbody tr:nth-child(even) td{background:var(--pz)}
+.piv .pit .pds{font-weight:600}.piv .n,.piv th.n{text-align:right!important;white-space:nowrap}.piv th.c{text-align:center!important}.piv .c{text-align:center;width:22px}.piv .r{text-align:right}.piv small{color:var(--pg);font-size:8.5px}
+.piv .pit tfoot td{font-weight:600;border-bottom:1.5px solid var(--pn);padding:5px 7px;color:var(--pg)}
+.piv .psum{display:grid;grid-template-columns:1fr 250px;gap:18px;margin-top:10px;break-inside:avoid}
+.piv .pwv{font-size:11px;font-weight:600}.piv .pwt{font-size:9.5px;color:#2b3642}
+.piv .ptot td{padding:4px 8px}.piv .ptot td:first-child{color:var(--pg)}.piv .ptot tr+tr td{border-top:1px solid #eef1f4}
+.piv .ptot .pgt td{background:var(--pn)!important;color:#fff!important;font-size:13px;font-weight:700;padding:7px 8px}
+.piv .phs{margin-top:12px;font-size:9px!important;break-inside:avoid}.piv .phs th{font-size:8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--pg);border-bottom:1px solid var(--pn);padding:4px 6px;text-align:left}.piv .phs td{padding:3px 6px;border-bottom:1px solid #eef1f4}.piv .phs tfoot td{font-weight:700;border-top:1px solid var(--pl);border-bottom:0}
+.piv .pft{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;margin-top:16px;padding-top:10px;border-top:1px solid var(--pl);break-inside:avoid}
+.piv .pkv{font-size:9.5px}.piv .pkv span{display:inline-block;width:52px;color:var(--pg)}
+.piv .psg{text-align:right;font-size:10px}.piv .psgs{height:46px}.piv .psgl{display:inline-block;border-top:1px solid #16202b;padding-top:3px;min-width:140px;text-align:center;font-size:9.5px}
+.piv .pcg{text-align:center;font-size:8px;color:#8a95a3;margin-top:14px;letter-spacing:.04em}
+.piv.a5{font-size:9px!important}.piv.a5 .pco{font-size:15px}.piv.a5 .ptt{font-size:14px}.piv.a5 .psum{grid-template-columns:1fr 200px}
+@media(max-width:600px){.piv .pinfo,.piv .psum,.piv .pft{grid-template-columns:1fr}.piv .ph{flex-direction:column}.piv .phr{text-align:left}}
+@media print{.piv{-webkit-print-color-adjust:exact;print-color-adjust:exact}.piv .pinfo{grid-template-columns:1.25fr 1fr!important}.piv .psum{grid-template-columns:1fr 250px!important}.piv .pft{grid-template-columns:1fr 1.2fr 1fr!important}.piv .ph{flex-direction:row!important}.piv .phr{text-align:right!important}.piv .pit tr{break-inside:avoid}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -1213,7 +1248,7 @@ const prtO=()=>({...PRTD,...(cur()?.prt||{})});
 const CPN=['Original for recipient','Duplicate for transporter','Triplicate for supplier'];
 const PTITLES=['Tax invoice','Invoice','Bill of supply','Cash memo','Estimate / quotation','Proforma invoice','Delivery challan'];
 function prtPanel(o){const sel=(k,opts)=>'<select data-prt="'+k+'">'+opts.map(([v,n])=>'<option value="'+h(v)+'"'+(String(o[k])===v?' selected':'')+'>'+h(n)+'</option>').join('')+'</select>';const ck=(k,n)=>'<label class="chk"><input type="checkbox" data-prt="'+k+'"'+(o[k]==='on'?' checked':'')+'> '+n+'</label>';
-  return '<details class="noprint card prtopt" id="prtopt"'+(P.prtOpen?' open':'')+'><summary class="acc">⚙ Print options <span class="mut">(F12)</span></summary><div class="row"><div><label>Copies</label>'+sel('cp',[['1','Original only'],['2','Original + Duplicate'],['3','Original, Duplicate, Triplicate']])+'</div><div><label>Title</label>'+sel('title',[['','Automatic'],...PTITLES.map(t=>[t,t])])+'</div><div><label>Layout</label>'+sel('style',[['','Tally style (boxed)'],['modern','Modern']])+'</div><div><label>Paper</label>'+sel('paper',[['A4','A4'],['A5','A5'],['80mm','Thermal 80 mm (receipt)']])+'</div></div>'+
+  return '<details class="noprint card prtopt" id="prtopt"'+(P.prtOpen?' open':'')+'><summary class="acc">⚙ Print options <span class="mut">(F12)</span></summary><div class="row"><div><label>Copies</label>'+sel('cp',[['1','Original only'],['2','Original + Duplicate'],['3','Original, Duplicate, Triplicate']])+'</div><div><label>Title</label>'+sel('title',[['','Automatic'],...PTITLES.map(t=>[t,t])])+'</div><div><label>Layout</label>'+sel('style',[['','Professional'],['tally','Tally style (boxed)'],['modern','Simple']])+'</div><div><label>Paper</label>'+sel('paper',[['A4','A4'],['A5','A5'],['80mm','Thermal 80 mm (receipt)']])+'</div></div>'+
   '<div class="prtck">'+ck('logo','Logo')+ck('party','Party address')+ck('hsn','HSN summary')+ck('words','Amount in words')+ck('bank','Bank details')+ck('terms','Terms')+ck('sign','Signature box')+'</div><label for="prt_decl">Declaration (printed at the bottom)</label><textarea id="prt_decl" data-prt="decl" rows="2" placeholder="e.g. We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.">'+h(o.decl||'')+'</textarea>'+ck('after','Print straight after saving a sales voucher')+'<p class="note">These settings are kept for this business and used for every bill.</p></details>'}
 VIEWS.print=()=>{const v=allVO().find(x=>x.id===P.pv);if(!canPrint(v))return '<p class="note">Invoice not found.</p>';const c=cur(),I=c.inv||{},iv=v.inv||accIv(v),G=c.gt!=='none',o=prtO();
   const k=invCalc({lines:iv.lines.map(l=>({...l})),inter:v.inter});const g=gstCalc(v);const T=(a,cl)=>'<td class="'+(cl||'')+'">'+a+'</td>';
@@ -1224,7 +1259,31 @@ VIEWS.print=()=>{const v=allVO().find(x=>x.id===P.pv);if(!canPrint(v))return '<p
   const nc=Math.max(1,Math.min(3,+o.cp||1));const party=iv.name?'<b>'+h(iv.name)+'</b>'+(on('party')?'<div>'+h(iv.addr||'').replace(/\n/g,'<br>')+'</div>':'')+(iv.gst?'<div>GSTIN: <b>'+h(iv.gst)+'</b></div>':''):'<b>Cash</b>';
   if(o.paper==='80mm'){const one=cp=>'<div class="sheet thermal">'+(on('logo')&&I.logo?'<img src="'+h(I.logo)+'" alt="" class="ilogo">':'')+'<div class="tc"><b class="iname">'+h(c.name)+'</b><div>'+h([I.addr,[I.place,I.pin].filter(Boolean).join(' - ')].filter(Boolean).join(', '))+'</div>'+(c.gst?'<div>GSTIN: '+h(c.gst)+'</div>':'')+(I.phone?'<div>Ph: '+h(I.phone)+'</div>':'')+'<div class="ttl">'+title+'</div><div class="mut">'+cp+'</div></div><div>No: <b>'+h(v.no)+'</b> · Date: <b>'+h(dfmt(v.d))+'</b></div><div style="margin:4px 0">To: '+party+'</div><table class="ttab"><tbody>'+k.lines.map(l=>'<tr><td colspan="2">'+h(l.n)+(l.hsn?' <span class="mut">('+h(l.hsn)+')</span>':'')+(iv.acc?'':'<br><span class="mut">'+fm(l.q).replace(/\.00$/,'')+' × '+fm(l.rate)+(l.disc?' −'+l.disc+'%':'')+'</span>')+'</td><td class="n">'+fm(l.tx)+(G?'<br><span class="mut">'+l.r+'%</span>':'')+'</td></tr>').join('')+'</tbody></table><table class="ttab tt">'+[['Taxable',g.T],...(G?(v.inter?[['IGST',g.i]]:[['CGST',g.c],['SGST',g.s]]):[]),...(g.ro?[['Round off',g.ro]]:[])].map(([a,b])=>'<tr><td>'+a+'</td><td class="n">'+fm(b)+'</td></tr>').join('')+'<tr class="tot"><td>Total</td><td class="n">₹'+fm(g.total)+'</td></tr></table>'+(on('words')?'<div>'+inWords(g.total)+'</div>':'')+(on('bank')&&I.upi?'<div>UPI: '+h(I.upi)+'</div>':'')+(o.decl?'<div class="mut" style="margin-top:4px">'+h(o.decl)+'</div>':'')+'<div class="tc" style="margin-top:6px">Thank you</div></div>';
     return bar+pg+[...Array(nc)].map((_,i)=>one(CPN[i])).join('<div class="pbrk"></div>')}
-  if(o.style!=='modern'){const sn=x=>h(stName(x))+', Code : '+h(x||'');const pan=c.pan||(c.gst?c.gst.slice(2,12):'');const units=[...new Set(k.lines.map(l=>l.unit||''))];const tq=k.lines.reduce((a,l)=>a+num(l.q),0);const qf=q=>fm(q).replace(/\.00$/,'');
+  if(!o.style||o.style==='pro'){const pan=c.pan||(c.gst?c.gst.slice(2,12):'');const units=[...new Set(k.lines.map(l=>l.unit||''))];const tq=k.lines.reduce((a,l)=>a+num(l.q),0);const qf=q=>fm(q).replace(/\.00$/,'');const tax=r2(g.c+g.s+g.i);
+    const rates=[...new Set(k.lines.map(l=>+l.r))];const rl=rates.length===1?rates[0]:null;
+    const mt=(l,v)=>v?'<div class="pm"><span>'+l+'</span><b>'+h(v)+'</b></div>':'';
+    const sumR=[['Taxable value',g.T],...(G?(v.inter?[['IGST'+(rl!=null?' @ '+rl+'%':''),g.i]]:[['CGST'+(rl!=null?' @ '+rl/2+'%':''),g.c],['SGST'+(rl!=null?' @ '+rl/2+'%':''),g.s]]):[]),...(g.ro?[['Round off',g.ro]]:[])];
+    const one=cp=>'<div class="sheet piv'+(o.paper==='A5'?' a5':'')+'">'+
+    '<div class="ph"><div class="phl">'+(on('logo')&&I.logo?'<img src="'+h(I.logo)+'" alt="" class="plogo">':'')+'<div><div class="pco">'+h(c.name)+'</div><div class="pad">'+h([I.addr,[I.place,I.pin].filter(Boolean).join(' - ')].filter(Boolean).join(', '))+'</div><div class="pad">'+[c.gst&&'GSTIN <b>'+h(c.gst)+'</b>',pan&&'PAN <b>'+h(pan)+'</b>',c.st&&'State <b>'+h(stName(c.st))+' ('+h(c.st)+')</b>'].filter(Boolean).join('<i>|</i>')+'</div>'+(I.phone||I.email?'<div class="pad">'+[I.phone&&'Ph '+h(I.phone),I.email&&h(I.email)].filter(Boolean).join('<i>|</i>')+'</div>':'')+'</div></div>'+
+      '<div class="phr"><div class="ptt">'+h((o.title||(v.t==='N'?'Credit Note':G?'Tax Invoice':'Invoice')).toUpperCase())+'</div><div class="pcp">'+h(cp)+'</div></div></div>'+
+    '<div class="pinfo"><div class="pbill"><div class="plb">Bill to</div>'+(iv.name?'<div class="pnm">'+h(iv.name)+'</div>'+(on('party')&&iv.addr?'<div class="pad">'+h(iv.addr).replace(/\n/g,'<br>')+'</div>':'')+(iv.gst?'<div class="pad">GSTIN <b>'+h(iv.gst)+'</b></div>':'')+(G?'<div class="pad">Place of supply <b>'+h(stName(iv.pos))+' ('+h(iv.pos)+')</b></div>':''):'<div class="pnm">Cash sale</div>')+'</div>'+
+      '<div class="pmeta">'+mt(v.t==='N'?'Credit note no.':'Invoice no.',v.no)+mt('Invoice date',dfmt(v.d))+(v.t==='N'&&v.on?mt('Against invoice',v.on+(v.od?' dt. '+dfmt(v.od):'')):'')+mt('e-Way bill no.',v.ewd?.ewb)+mt('Vehicle no.',v.ewd?.veh)+mt('Reference',v.ref)+'</div></div>'+
+    (v.ewd?.irn?'<div class="pirn">IRN '+h(v.ewd.irn)+(v.ewd.ack?' · Ack no. '+h(v.ewd.ack):'')+'</div>':'')+
+    '<table class="pit"><thead><tr><th class="c">#</th><th>Description</th><th>HSN/SAC</th>'+(iv.acc?'':'<th class="n">Qty</th><th class="n">Rate</th><th class="n">Disc.</th>')+(G&&rl==null?'<th class="n">GST</th>':'')+'<th class="n">Amount ₹</th></tr></thead><tbody>'+
+      k.lines.map((l,i)=>'<tr><td class="c">'+(i+1)+'</td><td class="pds">'+h(l.n)+'</td><td>'+h(l.hsn||'')+'</td>'+(iv.acc?'':'<td class="n">'+qf(l.q)+' <small>'+h(l.unit||'')+'</small></td><td class="n">'+fm(l.rate)+'</td><td class="n">'+(l.disc?l.disc+'%':'–')+'</td>')+(G&&rl==null?'<td class="n">'+l.r+'%</td>':'')+'<td class="n">'+fm(l.tx)+'</td></tr>').join('')+
+      '</tbody>'+(iv.acc||units.length>1?'':'<tfoot><tr><td></td><td class="r" colspan="2">Total quantity</td><td class="n">'+qf(tq)+' <small>'+h(units[0]||'')+'</small></td><td colspan="'+(2+(G&&rl==null?1:0))+'"></td><td class="n">'+fm(g.T)+'</td></tr></tfoot>')+'</table>'+
+    '<div class="psum"><div class="pwd">'+(on('words')?'<div class="plb">Amount in words</div><div class="pwv">'+h(inWords(g.total).replace(/^Rupees/,'Indian Rupees'))+'</div>':'')+(G&&tax?'<div class="plb" style="margin-top:6px">Tax in words</div><div class="pwt">'+h(inWords(tax).replace(/^Rupees/,'Indian Rupees'))+'</div>':'')+(v.nar?'<div class="plb" style="margin-top:6px">Remarks</div><div class="pwt">'+h(v.nar)+'</div>':'')+'</div>'+
+      '<table class="ptot">'+sumR.map(([a,b])=>'<tr><td>'+a+'</td><td class="n">'+fm(b)+'</td></tr>').join('')+'<tr class="pgt"><td>Total</td><td class="n">₹ '+fm(g.total)+'</td></tr></table></div>'+
+    (G&&on('hsn')&&k.hsn.length?'<table class="phs"><thead><tr><th>HSN/SAC</th><th class="n">Taxable value</th>'+(v.inter?'<th class="n">IGST rate</th><th class="n">IGST</th>':'<th class="n">CGST rate</th><th class="n">CGST</th><th class="n">SGST rate</th><th class="n">SGST</th>')+'<th class="n">Total tax</th></tr></thead><tbody>'+
+      k.hsn.map(x=>'<tr><td>'+h(x.hsn||'—')+'</td><td class="n">'+fm(x.tx)+'</td>'+(v.inter?'<td class="n">'+x.r+'%</td><td class="n">'+fm(x.i)+'</td>':'<td class="n">'+(x.r/2)+'%</td><td class="n">'+fm(x.c)+'</td><td class="n">'+(x.r/2)+'%</td><td class="n">'+fm(x.s)+'</td>')+'<td class="n">'+fm(x.c+x.s+x.i)+'</td></tr>').join('')+
+      '</tbody><tfoot><tr><td>Total</td><td class="n">'+fm(g.T)+'</td>'+(v.inter?'<td></td><td class="n">'+fm(g.i)+'</td>':'<td></td><td class="n">'+fm(g.c)+'</td><td></td><td class="n">'+fm(g.s)+'</td>')+'<td class="n">'+fm(tax)+'</td></tr></tfoot></table>':'')+
+    '<div class="pft"><div>'+(on('bank')&&(I.bank||I.acno||I.upi)?'<div class="plb">Bank details</div>'+(I.bank?'<div class="pkv"><span>Bank</span>'+h(I.bank)+'</div>':'')+(I.acno?'<div class="pkv"><span>A/c no.</span>'+h(I.acno)+'</div>':'')+(I.ifsc?'<div class="pkv"><span>IFSC</span>'+h(I.ifsc)+'</div>':'')+(I.upi?'<div class="pkv"><span>UPI</span>'+h(I.upi)+'</div>':''):'')+
+      (on('terms')&&I.terms?'<div class="plb" style="margin-top:6px">Terms</div><div class="pwt" style="white-space:pre-line">'+h(I.terms)+'</div>':'')+'</div>'+
+      '<div><div class="plb">Declaration</div><div class="pwt" style="white-space:pre-line">'+h(o.decl||'We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.')+'</div></div>'+
+      '<div class="psg">'+(on('sign')?'<div>For <b>'+h(c.name)+'</b></div><div class="psgs"></div><div class="psgl">Authorised Signatory</div>':'')+'</div></div>'+
+    '<div class="pcg">This is a computer generated invoice · E. &amp; O.E.</div></div>';
+    return bar+pg+[...Array(nc)].map((_,i)=>one(CPN[i])).join('<div class="pbrk"></div>')}
+  if(o.style==='tally'){const sn=x=>h(stName(x))+', Code : '+h(x||'');const pan=c.pan||(c.gst?c.gst.slice(2,12):'');const units=[...new Set(k.lines.map(l=>l.unit||''))];const tq=k.lines.reduce((a,l)=>a+num(l.q),0);const qf=q=>fm(q).replace(/\.00$/,'');
     const cell=(l,v)=>'<td><div class="tl">'+l+'</div><b>'+(v?h(v):'&nbsp;')+'</b></td>';
     const taxL=[...(G?(v.inter?[['OUTPUT IGST',g.i]]:[['OUTPUT CGST',g.c],['OUTPUT SGST',g.s]]):[]),...(g.ro?[['ROUND OFF',g.ro]]:[])];const tax=r2(g.c+g.s+g.i);
     const one=cp=>'<div class="sheet tiv'+(o.paper==='A5'?' a5':'')+'"><div class="tvh"><span></span><b>'+h(o.title||(v.t==='N'?'Credit Note':G?'Tax Invoice':'Invoice'))+'</b><i>('+h(cp.toUpperCase())+')</i></div>'+
