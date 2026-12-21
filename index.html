@@ -435,7 +435,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='41';
+let toastT;const APPV='42';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -1551,17 +1551,25 @@ function tinParse(txt,acc){const doc=new DOMParser().parseFromString(txt,'text/x
   for(const l of doc.getElementsByTagName('LEDGER')){const n=(l.getAttribute('NAME')||kid(l,'NAME.LIST')?.getElementsByTagName('NAME')[0]?.textContent||'').trim();if(!n)continue;
     const g1=l.getElementsByTagName('GSTIN')[0]?.textContent||'';const st=ktx(l,'LEDSTATENAME')||(l.getElementsByTagName('STATENAME')[0]?.textContent||'');
     acc.ledgers[n.toLowerCase()]={n,parent:ktx(l,'PARENT'),op:tnum(ktx(l,'OPENINGBALANCE')),gst:(ktx(l,'PARTYGSTIN')||g1).trim().toUpperCase(),st:st.trim(),pan:ktx(l,'INCOMETAXNUMBER').toUpperCase(),addr:[...l.getElementsByTagName('ADDRESS')].map(a=>a.textContent.trim()).filter(Boolean).join('\n')}}
+  acc.items=acc.items||{};
+  for(const it of doc.getElementsByTagName('STOCKITEM')){const n=(it.getAttribute('NAME')||kid(it,'NAME.LIST')?.getElementsByTagName('NAME')[0]?.textContent||'').trim();if(!n)continue;
+    const unit=ktx(it,'BASEUNITS')||'Nos';const hs=[...it.getElementsByTagName('HSNCODE')].map(x=>x.textContent.trim()).filter(Boolean).pop()||'';
+    let r=null;for(const d of it.getElementsByTagName('RATEDETAILS.LIST')){if(/igst|integrated/i.test(ktx(d,'GSTRATEDUTYHEAD'))){const x=tnum(ktx(d,'GSTRATE'));if(x)r=Math.abs(x)}}
+    const oq=tqty(ktx(it,'OPENINGBALANCE')),orr=tqty(ktx(it,'OPENINGRATE'));acc.items[n.toLowerCase()]={n,unit,hsn:hs,r,oq:Math.abs(oq),or:Math.abs(orr)||(oq?Math.abs(tnum(ktx(it,'OPENINGVALUE'))/oq):0)}}
   for(const v of doc.getElementsByTagName('VOUCHER')){if(ktx(v,'ISCANCELLED')==='Yes'||ktx(v,'ISOPTIONAL')==='Yes'||v.getAttribute('ACTION')==='Delete')continue;const d=tdat(ktx(v,'DATE'));if(!d)continue;
     const E={};const add=(n,a)=>{n=String(n||'').trim();if(!n||!a)return;E[n]=r2((E[n]||0)+a)};
     for(const t of ['ALLLEDGERENTRIES.LIST','LEDGERENTRIES.LIST'])for(const x of kids(v,t))add(ktx(x,'LEDGERNAME'),-tnum(ktx(x,'AMOUNT')));
     for(const t of ['ALLINVENTORYENTRIES.LIST','INVENTORYENTRIES.LIST'])for(const x of kids(v,t))for(const a of kids(x,'ACCOUNTINGALLOCATIONS.LIST'))add(ktx(a,'LEDGERNAME'),-tnum(ktx(a,'AMOUNT')));
     const es=Object.entries(E).filter(([,a])=>a).map(([l,a])=>({l,a}));if(es.length<2)continue;
+    const inv=[];for(const t of ['ALLINVENTORYENTRIES.LIST','INVENTORYENTRIES.LIST'])for(const x of kids(v,t)){const n=ktx(x,'STOCKITEMNAME');if(!n)continue;const qs=ktx(x,'BILLEDQTY')||ktx(x,'ACTUALQTY');const q=Math.abs(tqty(qs));const um=String(qs).trim().match(/^-?[\d.,]+\s*([^\s=]+)/);
+      const al=kids(x,'ACCOUNTINGALLOCATIONS.LIST')[0];inv.push({n:n.trim(),q,unit:um?um[1]:'',rate:Math.abs(tqty(ktx(x,'RATE'))),disc:Math.abs(tnum(ktx(x,'DISCOUNT'))),amt:Math.abs(tnum(ktx(x,'AMOUNT'))),l:al?ktx(al,'LEDGERNAME').trim():'',gd:(kids(x,'BATCHALLOCATIONS.LIST')[0]?ktx(kids(x,'BATCHALLOCATIONS.LIST')[0],'GODOWNNAME'):'')})}
     const key=ktx(v,'GUID')||[ktx(v,'VOUCHERTYPENAME'),ktx(v,'VOUCHERNUMBER'),d,es.map(e=>e.l+e.a).join()].join('|');if(acc.seen.has(key))continue;acc.seen.add(key);
-    acc.vouchers.push({vt:ktx(v,'VOUCHERTYPENAME')||v.getAttribute('VCHTYPE')||'',d,no:ktx(v,'VOUCHERNUMBER'),party:ktx(v,'PARTYLEDGERNAME'),nar:ktx(v,'NARRATION'),ref:ktx(v,'REFERENCE'),refd:tdat(ktx(v,'REFERENCEDATE')),es})}}
+    acc.vouchers.push({vt:ktx(v,'VOUCHERTYPENAME')||v.getAttribute('VCHTYPE')||'',d,no:ktx(v,'VOUCHERNUMBER'),party:ktx(v,'PARTYLEDGERNAME'),nar:ktx(v,'NARRATION'),ref:ktx(v,'REFERENCE'),refd:tdat(ktx(v,'REFERENCEDATE')),es,inv})}}
+function tqty(x){const m=String(x||'').replace(/,/g,'').match(/-?\d+(?:\.\d+)?/);return m?+m[0]:0}
 function tinPrim(acc,g){let x=g;for(let i=0;i<25&&x;i++){if(TPRIM[x])return TPRIM[x];x=acc.groups[x]}return null}
 function tinType(vt){const s=vt.toLowerCase();return /credit\s*note/.test(s)?'N':/debit\s*note/.test(s)?'D':/sales/.test(s)?'S':/purchase/.test(s)?'P':/receipt/.test(s)?'R':/payment/.test(s)?'Y':/contra/.test(s)?'C':'J'}
 // works out each voucher in app form; GST bills that don't add up exactly are kept as journals
-function tinPlan(acc){const grp=n=>{const L=acc.ledgers[n.toLowerCase()];return L?(tinPrim(acc,L.parent)||'Suspense Account'):null};const out=[];let gstN=0,jN=0;
+function tinPlan(acc){const grp=n=>{const L=acc.ledgers[n.toLowerCase()];return L?(tinPrim(acc,L.parent)||'Suspense Account'):null};const out=[];let gstN=0,jN=0,stkN=0;
   for(const v of acc.vouchers){let t=tinType(v.vt);const es=v.es;const cb=e=>['Cash-in-Hand','Bank Accounts'].includes(grp(e.l))||/^cash$/i.test(e.l);let x=null;
     if('SPND'.includes(t)){const pdr=t==='S'||t==='D';const isTax=e=>/(^|\W)(c|s|i|ut)gst|gst\s*(output|input)|(output|input)\s*(c|s|i|ut)?gst|cess/i.test(e.l)||grp(e.l)==='Duties & Taxes';const isRo=e=>/round/i.test(e.l);
       let P=es.find(e=>e.l.toLowerCase()===v.party.toLowerCase()&&(pdr?e.a>0:e.a<0))||es.filter(e=>pdr?e.a>0:e.a<0).sort((a,b)=>Math.abs(b.a)-Math.abs(a.a))[0];
@@ -1571,17 +1579,22 @@ function tinPlan(acc){const grp=n=>{const L=acc.ledgers[n.toLowerCase()];return 
           const items=it.map(e=>{const m=e.l.match(/(\d+(?:\.\d+)?)\s*%/);return {l:e.l,tx:Math.abs(e.a),r:m&&RATES.includes(+m[1])?+m[1]:near(raw)}});
           const inter=tax.some(e=>/igst/i.test(e.l));const cand={t,d:v.d,items,inter,rnd:!!ro.length};const g=gstCalc(cand);
           const want=Math.abs(P.a),noRo=r2(g.T+g.c+g.s+g.i);const ok=Math.abs(r2(g.c+g.s+g.i)-TX)<0.05*Math.max(1,items.length)&&Math.abs((ro.length?g.total:noRo)-want)<0.05;
-          if(ok){x={...cand,p:P.l,no:v.no,nar:v.nar,...(t==='P'||t==='D'?{sin:v.ref,sid:v.refd}:{})};gstN++}}}}
+          if(ok){x={...cand,p:P.l,no:v.no,nar:v.nar,...(t==='P'||t==='D'?{sin:v.ref,sid:v.refd}:{})};gstN++;
+            if(v.inv?.length){const rOf=l=>items.find(i=>i.l.toLowerCase()===String(l).toLowerCase())?.r;const lines=v.inv.map(i=>{const m=acc.items[i.n.toLowerCase()]||{};const r=rOf(i.l)??(m.r!=null?m.r:items[0].r);return {n:i.n,hsn:m.hsn||'',unit:i.unit||m.unit||'Nos',q:i.q,rate:i.rate||(i.q?r2(i.amt/i.q):0),disc:i.disc||0,r:+r,tx:r2(i.amt),...(i.gd&&i.gd!=='Main Location'?{gd:i.gd}:{})}});
+              const sumL=r2(lines.reduce((a,l)=>a+l.tx,0)),sumI=r2(items.reduce((a,i)=>a+i.tx,0));if(Math.abs(sumL-sumI)<1){x.stk=lines;stkN++}}}}}}
     else if((t==='R'||t==='Y'||t==='C')&&es.length===2){const dr=es.find(e=>e.a>0),cr=es.find(e=>e.a<0);if(dr&&cr){const b=t==='R'?dr:cr,p=t==='R'?cr:dr;if(cb(b)&&(t!=='C'||cb(p)))x={t,d:v.d,no:v.no,b:b.l,p:p.l,a:Math.abs(dr.a),nar:v.nar}}}
     if(!x){x={t:'J',d:v.d,no:v.no,nar:((t!=='J'?v.vt+' ':'')+(v.nar||'')).trim(),lines:es.map(e=>({l:e.l,dr:e.a>0?e.a:'',cr:e.a<0?-e.a:''}))};if(t!=='J')jN++}
     out.push(x)}
-  return {list:out,gstN,jN}}
-async function tinFiles(files){const acc={co:'',groups:{},ledgers:{},vouchers:[],seen:new Set()};let bad=0;
+  return {list:out,gstN,jN,stkN}}
+async function tinFiles(files){const acc={co:'',groups:{},ledgers:{},items:{},vouchers:[],seen:new Set()};let bad=0;
   for(const f of files){try{tinParse(tinText(new Uint8Array(await f.arrayBuffer())),acc)}catch(e){bad++}}
   if(!Object.keys(acc.ledgers).length&&!acc.vouchers.length){TIN={err:bad?'These files could not be read as Tally XML.':'No ledgers or vouchers found in these files.'};return render()}
   const pl=tinPlan(acc);const ds=acc.vouchers.map(v=>v.d).sort();const byT={};pl.list.forEach(v=>byT[v.t]=(byT[v.t]||0)+1);
   const missing=new Set();for(const v of acc.vouchers)for(const e of v.es)if(!acc.ledgers[e.l.toLowerCase()])missing.add(e.l);
   TIN={acc,pl,byT,from:ds[0],to:ds.at(-1),missing:[...missing],bad,name:acc.co||'From Tally'};render()}
+function tinItems(acc,pl,have){const out={},seen=new Set(have||[]);const used={};for(const v of pl.list)for(const l of v.stk||[]){const k=l.n.toLowerCase();if(!used[k])used[k]={n:l.n,hsn:l.hsn,unit:l.unit,rate:v.t==='S'?l.rate:0,gst:l.r}}
+  for(const m of Object.values(acc.items||{})){const k=m.n.toLowerCase();if(!used[k])used[k]={n:m.n,hsn:m.hsn,unit:m.unit,rate:0,gst:m.r??18};used[k].oq=m.oq||0;used[k].or=r2(m.or||0);if(!used[k].hsn&&m.hsn)used[k].hsn=m.hsn}
+  for(const [k,o] of Object.entries(used)){if(seen.has(k))continue;out[nid('i')]=o}return out}
 function tinCreate(){const T=TIN;if(!T?.acc)return;const name=($('#ti_n')?.value||T.name).trim()||'From Tally',gst=($('#ti_g')?.value||'').trim().toUpperCase(),st=$('#ti_s')?.value||(gst?gst.slice(0,2):'32');
   const acc=T.acc,cid=nid('c'),L={},byN={},SG={};const sgId={};
   SYSL.forEach(([nm,g,sy])=>{const id=nid('l');L[id]={n:nm,g,sys:sy,gst:'',st:'',op:0,opt:g==='Capital Account'?'Cr':'Dr'};byN[nm.toLowerCase()]=id});
@@ -1589,7 +1602,7 @@ function tinCreate(){const T=TIN;if(!T?.acc)return;const name=($('#ti_n')?.value
   for(const l of Object.values(acc.ledgers)){const prim=tinPrim(acc,l.parent)||'Suspense Account';let sg='';if(l.parent&&!TPRIM[l.parent]){if(!sgId[l.parent]){sgId[l.parent]=nid('g');SG[sgId[l.parent]]={n:l.parent,p:prim}}sg=sgId[l.parent]}
     const id=byN[l.n.toLowerCase()]||nid('l');const old=L[id]||{};L[id]={...old,n:old.n||l.n,g:old.sys?old.g:prim,sg:old.sys?'':sg,gst:l.gst&&l.gst.length===15?l.gst:'',st:stc(l.st)||(l.gst&&l.gst.length===15?l.gst.slice(0,2):''),op:Math.abs(l.op),opt:l.op<0?'Dr':'Cr',addr:l.addr,pan:l.pan&&l.pan.length===10?l.pan:'',sys:old.sys||''};if(!l.op)L[id].opt=NAT[prim]==='L'||NAT[prim]==='I'?'Cr':'Dr';byN[l.n.toLowerCase()]=id}
   for(const n of T.missing)if(!byN[n.toLowerCase()]){const id=nid('l');L[id]={n,g:'Suspense Account',gst:'',st:'',op:0,opt:'Dr',sys:''};byN[n.toLowerCase()]=id}
-  saveCo(cid,{name,gst,st,bt:'acc',gt:'',ledgers:L,sgr:SG,rules:{},stk:{op:'',cl:''},created:Date.now()});ST.cid=cid;lsSet('acc-cid',cid);
+  const IT=tinItems(acc,T.pl);const hasI=Object.keys(IT).length>0;saveCo(cid,{name,gst,st,bt:hasI?'trade':'acc',gt:'',...(hasI?{invt:'on',items:IT}:{}),ledgers:L,sgr:SG,rules:{},stk:{op:'',cl:''},created:Date.now()});ST.cid=cid;lsSet('acc-cid',cid);
   const I=n=>byN[String(n).toLowerCase()];let k=0;const vs=T.pl.list.map(v=>{const o={...v,id:nid('v'),src:'tally',c:Date.now()+(k++)};if(o.p)o.p=I(o.p);if(o.b)o.b=I(o.b);if(o.items)o.items=o.items.map(i=>({...i,l:I(i.l)}));if(o.lines)o.lines=o.lines.map(x=>({...x,l:I(x.l)}));return o});
   if(vs.length)saveVouchers(vs);if(ST.mode==='db')subV(cid);TIN=null;F=null;toast(name+': '+Object.keys(L).length+' ledgers and '+vs.length+' entries imported from Tally');go('tb')}
 function tinMerge(){const T=TIN,c=cur();if(!T?.acc||!c)return;const acc=T.acc,L={},SG={};const byN={};ledgers().forEach(l=>byN[l.n.toLowerCase()]=l.id);
@@ -1600,14 +1613,14 @@ function tinMerge(){const T=TIN,c=cur();if(!T?.acc||!c)return;const acc=T.acc,L=
     const prim=tinPrim(acc,l.parent)||'Suspense Account';let sg='';if(l.parent&&!TPRIM[l.parent]){const k=l.parent.toLowerCase();if(!sgBy[k]){sgBy[k]=nid('g');SG[sgBy[k]]={n:l.parent,p:prim}}sg=sgBy[k]}
     const id=nid('l');L[id]={n:l.n,g:prim,sg,gst,st:stc(l.st)||(gst?gst.slice(0,2):''),op:Math.abs(l.op),opt:l.op<0?'Dr':l.op>0?'Cr':(NAT[prim]==='L'||NAT[prim]==='I'?'Cr':'Dr'),addr:l.addr,pan:l.pan&&l.pan.length===10?l.pan:'',sys:''};byN[l.n.toLowerCase()]=id;nl++}
   for(const n of T.missing)if(!byN[n.toLowerCase()]){const id=nid('l');L[id]={n,g:'Suspense Account',gst:'',st:'',op:0,opt:'Dr',sys:''};byN[n.toLowerCase()]=id;nl++}
-  saveCo(ST.cid,{ledgers:L,...(Object.keys(SG).length?{sgr:SG}:{})});
-  const I=n=>byN[String(n).toLowerCase()];const key=v=>[v.t,v.d,String(v.no||'').trim().toLowerCase(),Math.round(vAmt(v))].join('|');const have=new Set(allVO().map(key));let k=0,dup=0;
-  const vs=[];for(const v of T.pl.list){const o={...v,id:nid('v'),src:'tally',c:Date.now()+(k++)};if(o.p)o.p=I(o.p);if(o.b)o.b=I(o.b);if(o.items)o.items=o.items.map(i=>({...i,l:I(i.l)}));if(o.lines)o.lines=o.lines.map(x=>({...x,l:I(x.l)}));const kk=key(o);if(have.has(kk)){dup++;continue}have.add(kk);vs.push(o)}
+  const IT=tinItems(acc,T.pl,items().map(i=>i.n.toLowerCase()));const hasI=Object.keys(IT).length>0||T.pl.stkN>0;saveCo(ST.cid,{ledgers:L,...(Object.keys(SG).length?{sgr:SG}:{}),...(Object.keys(IT).length?{items:IT}:{}),...(hasI&&c.invt!=='on'?{invt:'on'}:{})});
+  const I=n=>byN[String(n).toLowerCase()];const key=v=>[v.t,v.d,String(v.no||'').trim().toLowerCase(),Math.round(vAmt(v))].join('|');const have=new Set(allVO().map(key)),hv=new Map(allVO().map(v=>[key(v),v]));let k=0,dup=0,upS=0;
+  const vs=[];for(const v of T.pl.list){const o={...v,id:nid('v'),src:'tally',c:Date.now()+(k++)};if(o.p)o.p=I(o.p);if(o.b)o.b=I(o.b);if(o.items)o.items=o.items.map(i=>({...i,l:I(i.l)}));if(o.lines)o.lines=o.lines.map(x=>({...x,l:I(x.l)}));const kk=key(o);if(have.has(kk)){const old=hv.get(kk);if(o.stk&&old&&!old.stk&&!old.inv&&!locked(old.d)){vs.push({...old,stk:o.stk});upS++}else dup++;continue}have.add(kk);vs.push(o)}
   if(vs.some(v=>locked(v.d))){return toast(lockMsg()+' Some Tally entries fall in the locked period.',1)}
-  if(vs.length)saveVouchers(vs);TIN=null;F=null;toast(c.name+': '+nl+' new ledgers'+(ul?', '+ul+' updated':'')+', '+vs.length+' entries added'+(dup?', '+dup+' already in the books skipped':''));go('book')}
+  if(vs.length)saveVouchers(vs);TIN=null;F=null;toast(c.name+': '+nl+' new ledgers'+(ul?', '+ul+' updated':'')+', '+(vs.length-upS)+' entries added'+(upS?', item details added to '+upS+' existing bills':'')+(dup?', '+dup+' already in the books skipped':''));go('book')}
 function tinCard(){const T=TIN;let x='<div class="card"><h3 style="margin-top:0">Import from Tally <span class="ml">ടാലിയിൽ നിന്ന്</span></h3><p class="note">In Tally Prime, open the company and press Alt+E (Export). Export <b>Masters</b> (all masters) and <b>Day Book</b> or <b>Transactions</b> for the period, with format <b>XML (Data Interchange)</b>. Pick both files here. You can make a new business from them, or add them to the business that is open now.</p><label for="ti_f">Tally XML files</label><input type="file" id="ti_f" accept=".xml,text/xml" multiple>';
   if(T?.err)x+='<div class="warn">'+h(T.err)+'</div>';
-  else if(T?.acc){const a=T.acc;x+='<div class="okbox" style="padding:10px;border-radius:8px;margin-top:10px;background:light-dark(#ecfdf5,#0f2a22)"><b>Found:</b> '+Object.keys(a.ledgers).length+' ledgers, '+Object.keys(a.groups).length+' groups, '+a.vouchers.length+' vouchers'+(T.from?' from '+dfmt(T.from)+' to '+dfmt(T.to):'')+'.<br>'+Object.entries(T.byT).map(([k,n])=>n+' '+VT[k][0].toLowerCase()).join(', ')+'.'+(T.pl.jN?'<br>'+T.pl.jN+' sales/purchase/receipt/payment vouchers didn’t fit the app’s bill format (TDS lines, several parties or tax that doesn’t add up), so they come in as journals with the same ledgers and amounts.':'')+(T.missing.length?'<br>'+T.missing.length+' ledgers used in vouchers were not in the masters file; they go to Suspense: '+h(T.missing.slice(0,5).join(', '))+(T.missing.length>5?'…':''):'')+(T.bad?'<br>'+T.bad+' file(s) could not be read.':'')+'</div>'+
+  else if(T?.acc){const a=T.acc;x+='<div class="okbox" style="padding:10px;border-radius:8px;margin-top:10px;background:light-dark(#ecfdf5,#0f2a22)"><b>Found:</b> '+Object.keys(a.ledgers).length+' ledgers, '+Object.keys(a.groups).length+' groups, '+a.vouchers.length+' vouchers'+(T.from?' from '+dfmt(T.from)+' to '+dfmt(T.to):'')+'.<br>'+Object.entries(T.byT).map(([k,n])=>n+' '+VT[k][0].toLowerCase()).join(', ')+'.'+(Object.keys(a.items||{}).length||T.pl.stkN?'<br>'+Object.keys(a.items||{}).length+' stock items; '+T.pl.stkN+' bills come in item-wise with quantity and rate (inventory is turned on for the business).':'')+(T.pl.jN?'<br>'+T.pl.jN+' sales/purchase/receipt/payment vouchers didn’t fit the app’s bill format (TDS lines, several parties or tax that doesn’t add up), so they come in as journals with the same ledgers and amounts.':'')+(T.missing.length?'<br>'+T.missing.length+' ledgers used in vouchers were not in the masters file; they go to Suspense: '+h(T.missing.slice(0,5).join(', '))+(T.missing.length>5?'…':''):'')+(T.bad?'<br>'+T.bad+' file(s) could not be read.':'')+'</div>'+
     '<div class="row"><div><label for="ti_n">New business name</label><input id="ti_n" value="'+h(T.name)+'"></div><div><label for="ti_g">Its GSTIN (optional)</label><input id="ti_g" maxlength="15" style="text-transform:uppercase"></div><div><label for="ti_s">State</label><select id="ti_s">'+stOpts('32')+'</select></div></div><button class="pri" data-act="tinGo" style="width:100%;margin-top:8px">Create new business from Tally data</button>'+(cur()?'<div class="card" style="margin-top:12px;background:light-dark(#f8fafc,#111827)"><h3 style="margin-top:0">Or add to <b>'+h(cur().name)+'</b></h3><p class="note" style="margin-top:0">Ledgers with the same name are used as they are (new ones are added). Entries already in the books (same type, date, number and amount) are skipped, so you can import again safely.</p><label class="chk"><input type="checkbox" id="ti_op"> Replace opening balances of existing ledgers with Tally’s (ledgers with no opening balance get Tally’s anyway)</label><button data-act="tinAdd" style="width:100%;margin-top:8px">Add to '+h(cur().name)+'</button></div>':'')}
   return x+'</div>'}
 
