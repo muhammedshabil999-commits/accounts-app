@@ -178,7 +178,7 @@ tr.sgrow td{font-weight:600;cursor:pointer;background:light-dark(#f0fdfa,#132a2a
 
 /* ---------- desktop layout ---------- */
 .side,.keys{display:none}
-@media(min-width:1100px){
+@media(min-width:1000px){
 body{padding:0 220px 24px 236px;font-size:15px}
 header{position:fixed;inset:0 auto 0 0;width:236px;overflow-y:auto;padding:0;box-shadow:2px 0 14px #0f172a22;z-index:7}
 header .bar{flex-direction:column;align-items:stretch;padding:16px 14px 6px;gap:12px}
@@ -202,11 +202,11 @@ main{max-width:1120px;padding:22px 28px}
 .tiles.t3{grid-template-columns:repeat(4,minmax(0,1fr))}
 h1{font-size:28px}
 }
-@media(min-width:1100px) and (max-width:1350px){body{padding-right:24px}.keys{display:none}}
+@media(min-width:1000px) and (max-width:1350px){body{padding-right:24px}.keys{display:none}}
 
 
 .vhead{display:none}
-@media(min-width:1100px){
+@media(min-width:1000px){
 html.cls body[data-r=add] h1{display:none}
 html.cls body[data-r=add] .chips{gap:0;border-bottom:2px solid #114a6b;margin-bottom:0;padding:0}
 html.cls body[data-r=add] .chip{border-radius:6px 6px 0 0;border:0;min-height:30px;font-size:13px;background:light-dark(#dfe8f1,#1c232c)}
@@ -242,7 +242,7 @@ html.cls .it[data-act]:focus{outline:2px solid #f59e0b;outline-offset:-2px;backg
 .hsnq{flex:none;min-height:0;padding:0 10px;font-size:16px;border-radius:10px}
 #hsnbox{position:fixed;inset:0;background:#0f172a80;z-index:50;display:grid;place-items:start center;padding:6vh 12px 12px}#hsnbox[hidden]{display:none}
 .hsnp{background:var(--card);color:var(--ink);border-radius:16px;padding:14px;width:min(640px,100%);box-shadow:0 20px 60px #0f172a60}
-@media(min-width:1100px){
+@media(min-width:1000px){
 .ctog{display:block;margin:8px 10px 0;background:#ffffff1f;color:#fff;border:1px solid #ffffff40;font-size:12.5px;min-height:32px;border-radius:9px}
 html.cls body{padding:52px 214px 24px 0;font-size:14px;background:light-dark(#eef2f7,#0f1216)}
 html.cls header{inset:0 0 auto 0;width:auto;height:44px;overflow:visible;display:flex;align-items:center;background:linear-gradient(90deg,#0b2540,#114a6b 55%,#0f766e);box-shadow:0 2px 8px #0f172a40}
@@ -289,7 +289,7 @@ html.cls tr[data-act]:hover td,html.cls tr[data-act]:focus td{background:light-d
 .gw a.on,.gw a:hover{background:linear-gradient(90deg,#0d9488,#4338ca);color:#fff}.gw a.on u,.gw a:hover u{color:#FCD34D}
 .ginfo{width:100%;font-size:13.5px}.ginfo td{border:0;padding:4px 2px}.ginfo td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 }
-@media(min-width:1100px) and (max-width:1350px){html.cls body{padding-right:0}html.cls .keys{display:none}.gwrap{grid-template-columns:minmax(0,1fr) 340px}}
+@media(min-width:1000px) and (max-width:1350px){html.cls body{padding-right:0}html.cls .keys{display:none}.gwrap{grid-template-columns:minmax(0,1fr) 340px}}
 @media print{.side,.keys,.ctinfo,.ctog{display:none!important}body{padding:0!important}header{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -328,7 +328,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='30';
+let toastT;const APPV='31';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -438,7 +438,7 @@ function editF(v){F={site:v.site||'',t:v.t,id:v.id,bid:v.bid,d:v.d,no:v.no,sin:v
 const FORMS=new Set(['project','prov','add','import','ledgers','companies','rules','inv','items','sites']);
 function go(r){if(location.hash!=='#'+r)location.hash=r;else{R=r;render()}}
 addEventListener('hashchange',()=>{R=(location.hash||'#home').slice(1)||'home';P.sel=null;render();scrollTo(0,0)});
-const DESKQ=matchMedia('(min-width:1100px)');document.documentElement.classList.toggle('cls',lsGet('acc-desk')!=='modern');
+const DESKQ=matchMedia('(min-width:1000px)'),FINEQ=matchMedia('(pointer:fine)');const KB=()=>DESKQ.matches||FINEQ.matches;document.documentElement.classList.toggle('cls',lsGet('acc-desk')!=='modern');
 const CLS=()=>DESKQ.matches&&document.documentElement.classList.contains('cls');DESKQ.addEventListener?.('change',()=>render());
 const PGN={hsn:'HSN finder',home:'Gateway',book:'Day book',add:'Voucher entry',inv:'GST invoice',ledgers:'Ledgers',ledger:'Ledger account',tb:'Trial balance',pl:'Profit & loss',bs:'Balance sheet',gst:'GST summary',gstr1:'GSTR-1',tds:'TDS',out:'Outstanding',reports:'Reports',more:'More',import:'Bank import',backup:'Backup & Tally',companies:'Businesses',items:'Items',stock:'Stock summary'};
 function header(){const s=$('#cosel');const ti=$('#ctinfo');if(ti){const t=today(),fs=fyStart(t),fe=(+fs.slice(0,4)+1)+'-03-31';ti.innerHTML='<span class="pg">'+h(R==='add'&&F?(VT[F.t]?.[0]||'Voucher')+' voucher':PGN[R]||R)+'</span><span>Period <b>'+dfmt(fs)+'</b> to <b>'+dfmt(fe)+'</b></span><span>Date <b>'+dfmt(t)+'</b></span>'}const tg=$('#ctog');if(tg)tg.textContent=document.documentElement.classList.contains('cls')?'Modern view':'Classic (Tally-style) view';const cs=live(ST.co).sort((a,b)=>(a.name||'').localeCompare(b.name||''));s.innerHTML=cs.length?cs.map(c=>'<option value="'+h(c.id)+'"'+(c.id===ST.cid?' selected':'')+'>'+h(c.name)+'</option>').join('')+'<option value="__new">+ Add business</option>':'<option>No business yet</option>';
@@ -449,7 +449,7 @@ function render(fromData){document.body.dataset.r=R;header();const ae=document.a
   if(ST.mode==='boot'||(ST.mode==='db'&&!ST.loaded)){V.innerHTML='<div class="load">Opening your books…<br><span class="ml">തുറക്കുന്നു…</span>'+(ST.slow?'<p>This is taking longer than usual. Check your internet connection.</p>'+(ST.mode==='boot'?'<p><button data-act="goLocal">Use on this phone only</button></p><p class="note">Entries made this way stay in this phone’s browser and don’t sync.</p>':''):'')+'</div>';return}
   if(ST.mode==='signin'){V.innerHTML=vSignin();return}
   if(!cur()&&R!=='companies'&&R!=='backup'){V.innerHTML=syncCards()+vWelcome();return}
-  const fn=VIEWS[R]||VIEWS.home;V.innerHTML=(R==='home'?syncCards()+bkNote():'')+(ST.dbNote?'<div class="warn">'+h(ST.dbNote)+'</div>':'')+fn();if(DESKQ.matches)V.querySelectorAll('.it[data-act],tr[data-act]').forEach(e=>e.tabIndex=0)}
+  const fn=VIEWS[R]||VIEWS.home;V.innerHTML=(R==='home'?syncCards()+bkNote():'')+(ST.dbNote?'<div class="warn">'+h(ST.dbNote)+'</div>':'')+fn();if(KB())V.querySelectorAll('.it[data-act],tr[data-act]').forEach(e=>e.tabIndex=0);if(R==='add'&&P.af&&KB()&&F){P.af=false;const f=F,el=f.t==='J'?$('#j_l0'):f.t==='C'?$('#f_b'):(f.t==='R'||f.t==='Y')?(f.b?$('#f_p'):$('#f_b')):$('#f_p');if(el)setTimeout(()=>{el.focus();el.select?.()},0)}}
 function renderView(){render()}
 
 /* ---------- install ---------- */
@@ -1366,7 +1366,7 @@ const ACT={
   coCancel(){P.edC=null;P.logoTmp=undefined;render()},coEdit(el){P.edC={...ST.co[el.dataset.id],id:el.dataset.id};P.logoTmp=undefined;render();scrollTo(0,0)},
   coPick(el){pickCo(el.dataset.id);go('home')},
   coDel(el){const id=el.dataset.id;if(P.cfmDel!=='c'+id){P.cfmDel='c'+id;render();return}P.cfmDel='';delCo(id)},
-  newV(el){F=newF(el.dataset.t);go('add')},setT(el){const keep=F;F=newF(el.dataset.t);if(keep){F.d=keep.d;F.nar=keep.nar}if(F.t==='R'||F.t==='Y'){F.b=lsGet('acc-lastb-'+ST.cid)||F.b}renderView()},
+  newV(el){F=newF(el.dataset.t);P.af=true;go('add')},setT(el){P.af=true;const keep=F;F=newF(el.dataset.t);if(keep){F.d=keep.d;F.nar=keep.nar}if(F.t==='R'||F.t==='Y'){F.b=lsGet('acc-lastb-'+ST.cid)||F.b}renderView()},
   addItem(){F.items.push({l:F.items[0]?.l||'',tx:'',r:gstOn()?(F.items.at(-1)?.r??18):0});renderView()},delItem(el){F.items.splice(+el.dataset.i,1);renderView()},
   addLine(){F.lines.push({l:'',dr:'',cr:''});renderView()},delLine(el){F.lines.splice(+el.dataset.i,1);renderView()},
   saveF(){saveF(false)},saveNew(){saveF(true)},createNeed,
@@ -1428,15 +1428,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('.kb');if(!b)retu
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.it,tr[data-act]')){e.preventDefault();e.target.click()}});
 const FK={F4:'C',F5:'Y',F6:'R',F7:'J',F8:'S',F9:'P'};
 function fkey(k,ctrl){if(ctrl&&k==='F8')k='N';else if(ctrl&&k==='F9')k='D';else k=FK[k];if(!k||!cur())return false;ACT.newV({dataset:{t:k}});return true}
-document.addEventListener('keydown',e=>{if(!DESKQ.matches)return;
+document.addEventListener('keydown',e=>{if(!KB())return;
   if(/^F[4-9]$/.test(e.key)&&!e.altKey&&!e.metaKey){if(fkey(e.key,e.ctrlKey))e.preventDefault();return}
   const inF=e.target.matches?.('input,select,textarea,[contenteditable]');
   if(R==='home'&&CLS()&&!inF&&!e.altKey&&!e.ctrlKey&&!e.metaKey){const A=[...document.querySelectorAll('#gw a')];if(!A.length)return;
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();P.gw=((P.gw||0)+(e.key==='ArrowDown'?1:-1)+A.length)%A.length;A.forEach((a,i)=>a.classList.toggle('on',i===P.gw));return}
     if(e.key==='Enter'){e.preventDefault();A[P.gw||0]?.click();return}
     if(/^[a-z]$/i.test(e.key)&&runKey(e.key.toLowerCase())){e.preventDefault();return}}
-  if(e.key==='Enter'&&CLS()&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&e.target.matches('#view input:not([type=file]):not([data-p]),#view select')&&['add','inv','ledgers','items','companies'].includes(R)){e.preventDefault();if(lineEnter(e.target))return;focusNext(e.target)}
-  if(e.key.toLowerCase()==='d'&&e.ctrlKey&&!e.altKey&&CLS()&&['add','inv'].includes(R)){const r=rowOf(e.target);if(r&&r.arr.length>1){e.preventDefault();r.arr.splice(r.k,1);renderView();refocus(r.first+Math.min(r.k,r.arr.length-1))}return}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&e.target.matches('#view input:not([type=file]):not([data-p]),#view select')&&['add','inv','ledgers','items','companies'].includes(R)){e.preventDefault();if(lineEnter(e.target))return;focusNext(e.target)}
+  if(e.key.toLowerCase()==='d'&&e.ctrlKey&&!e.altKey&&['add','inv'].includes(R)){const r=rowOf(e.target);if(r&&r.arr.length>1){e.preventDefault();r.arr.splice(r.k,1);renderView();refocus(r.first+Math.min(r.k,r.arr.length-1))}return}
   if(e.key==='F2'&&!e.altKey){const d=$('#f_d')||$('#v_d')||$('#p_from')||$('#p_as');if(d){e.preventDefault();d.focus()}return}
   if(e.key==='F3'&&!e.altKey){e.preventDefault();$('#cosel')?.focus();return}
   if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.altKey&&!e.ctrlKey&&R!=='home'&&(e.target.matches?.('.it[data-act],tr[data-act]')||e.target===document.body)){const A=[...document.querySelectorAll('#view .it[data-act],#view tr[data-act]')].filter(x=>x.offsetParent);if(!A.length)return;const i=A.indexOf(e.target);e.preventDefault();const n=i<0?0:Math.max(0,Math.min(A.length-1,i+(e.key==='ArrowDown'?1:-1)));A[n].focus();A[n].scrollIntoView({block:'nearest'})}});
@@ -1459,7 +1459,7 @@ function lineEnter(t){const r=rowOf(t);if(!r)return false;
   return false}
 /* keyboard list for ledger / party boxes (replaces the browser's own suggestion list on the computer) */
 let AC=null;
-function acOpen(el){if(!CLS())return;const id=el.getAttribute('list')||el.dataset.list;if(!id)return;if(el.getAttribute('list')){el.dataset.list=id;el.removeAttribute('list')}AC={el,id,i:-1};acDraw()}
+function acOpen(el){if(!KB())return;const id=el.getAttribute('list')||el.dataset.list;if(!id)return;if(el.getAttribute('list')){el.dataset.list=id;el.removeAttribute('list')}AC={el,id,i:-1};acDraw()}
 function acDraw(){if(!AC)return;const {el,id}=AC,dl=document.getElementById(id);if(!dl||!document.body.contains(el))return acClose();const q=el.value.trim().toLowerCase();
   const O=[...dl.options].map(o=>({v:o.value,l:o.label&&o.label!==o.value?o.label:(o.textContent!==o.value?o.textContent:'')}));
   let L=q?O.filter(o=>o.v.toLowerCase().includes(q)).sort((a,b)=>(b.v.toLowerCase().startsWith(q)-a.v.toLowerCase().startsWith(q))||a.v.localeCompare(b.v)):O.slice().sort((a,b)=>a.v.localeCompare(b.v));L=L.slice(0,14);AC.L=L;
