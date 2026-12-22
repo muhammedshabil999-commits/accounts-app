@@ -247,7 +247,8 @@ html.cls .it[data-act]:focus{outline:2px solid #f59e0b;outline-offset:-2px;backg
 .ctinfo,.ctog{display:none}
 .hwrap{display:flex;gap:6px;align-items:stretch}.hwrap input{flex:1;min-width:0}
 .hsnq{flex:none;min-height:0;padding:0 10px;font-size:16px;border-radius:10px}
-#hsnbox,#qlbox{position:fixed;inset:0;background:#0f172a80;z-index:50;display:grid;place-items:start center;padding:6vh 12px 12px}#qlbox{z-index:49;overflow:auto}#hsnbox[hidden],#qlbox[hidden]{display:none}.prbar{display:flex;justify-content:flex-end;margin-bottom:4px}
+#hsnbox,#qlbox{position:fixed;inset:0;background:#0f172a80;z-index:50;display:grid;place-items:start center;padding:6vh 12px 12px}#qlbox{z-index:49;overflow:auto}#hsnbox[hidden],#qlbox[hidden]{display:none}.prbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-bottom:6px}.prbar button{flex:none;white-space:nowrap}.prbar select{flex:0 1 auto;width:auto}
+#shbox{border:0;width:calc(100% - 28px);max-width:440px}#shbox::backdrop{background:#0f172a80}#shbox .row{margin-top:10px}
 .hsnp{background:var(--card);color:var(--ink);border-radius:16px;padding:14px;width:min(640px,100%);box-shadow:0 20px 60px #0f172a60}
 @media(min-width:1000px){
 .ctog{display:block;margin:8px 10px 0;background:#ffffff1f;color:#fff;border:1px solid #ffffff40;font-size:12.5px;min-height:32px;border-radius:9px}
@@ -448,7 +449,7 @@ html.prrep #view .lnc{font-size:10px;font-style:normal}
 <a href="#more" data-r="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</a>
 </nav>
 <datalist id="dl-all"></datalist><datalist id="dl-cb"></datalist><datalist id="dl-sales"></datalist><datalist id="dl-purch"></datalist>
-<script src="gst-rules.js"></script><script src="hsn.js"></script><script src="it-rules.js"></script>
+<script src="gst-rules.js"></script><script src="hsn.js"></script><script src="it-rules.js"></script><script src="pdfshare.js"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -471,7 +472,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='46';
+let toastT;const APPV='47';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -599,7 +600,7 @@ function render(fromData){try{pfApply()}catch(e){}document.body.dataset.r=R;head
   if(ST.mode==='signin'){V.innerHTML=R==='privacy'?VIEWS.privacy():vSignin();return}
   if(ST.mode==='noaccess'){V.innerHTML=R==='privacy'?VIEWS.privacy():vNoAccess();return}
   if(!cur()&&R!=='companies'&&R!=='backup'&&R!=='privacy'){V.innerHTML=syncCards()+vWelcome();return}
-  const fn=VIEWS[R]||VIEWS.home;V.innerHTML=(R==='home'?syncCards()+bkNote():'')+(ST.dbNote?'<div class="warn">'+h(ST.dbNote)+'</div>':'')+(REPP.has(R)&&cur()?prHead():'')+fn()+(REPP.has(R)&&cur()?prSig():'');document.documentElement.classList.toggle('prrep',REPP.has(R)&&!!cur());if(REPP.has(R)&&cur())try{prPrep()}catch(e){};if(R==='print')setTimeout(()=>{try{fitInv()}catch(e){}},0);try{qnBtns(V)}catch(e){}if(KB()){V.querySelectorAll('.it[data-act],tr[data-act],[data-go].it').forEach(e=>e.tabIndex=0);setTimeout(()=>{try{kbRestore()}catch(e){}},0)}if(R==='add'&&P.af&&KB()&&F){P.af=false;const f=F,el=f.t==='J'?$('#j_l0'):f.t==='C'?$('#f_b'):(f.t==='R'||f.t==='Y')?(f.b?$('#f_p'):$('#f_b')):$('#f_p');if(el)setTimeout(()=>{el.focus();el.select?.()},0)}}
+  const fn=VIEWS[R]||VIEWS.home;V.innerHTML=(R==='home'?syncCards()+bkNote():'')+(ST.dbNote?'<div class="warn">'+h(ST.dbNote)+'</div>':'')+(REPP.has(R)&&cur()?prHead():'')+fn()+(REPP.has(R)&&cur()?prSig():'');document.documentElement.classList.toggle('prrep',REPP.has(R)&&!!cur());if(REPP.has(R)&&cur())try{prPrep()}catch(e){};if(R==='print')setTimeout(()=>{try{fitInv()}catch(e){}},0);try{qnBtns(V)}catch(e){}shBtns(V);if(KB()){V.querySelectorAll('.it[data-act],tr[data-act],[data-go].it').forEach(e=>e.tabIndex=0);setTimeout(()=>{try{kbRestore()}catch(e){}},0)}if(R==='add'&&P.af&&KB()&&F){P.af=false;const f=F,el=f.t==='J'?$('#j_l0'):f.t==='C'?$('#f_b'):(f.t==='R'||f.t==='Y')?(f.b?$('#f_p'):$('#f_b')):$('#f_p');if(el)setTimeout(()=>{el.focus();el.select?.()},0)}}
 function renderView(){render()}
 const REPP=new Set(['sitebud','sitecmp','sitemon','siteclient','siteparty','sitebook','itrules','payroll','vreg','orders','reorder','batches','godown','g2b','interest','brs','ageing','cflow','ratios','elog','book','ledger','tb','pl','bs','gst','tds','out','stock','stockitem','site','prov']);
 function prHead(){const c=cur(),I=c.inv||{},o=localStorage.getItem('acc-prori')||'p';const ad=[I.addr,[I.place,I.pin].filter(Boolean).join(' - ')].filter(Boolean).join(', ');const ids=[c.gst&&'GSTIN: '+c.gst,(c.pan||(c.gst&&c.gst.slice(2,12)))&&'PAN: '+(c.pan||c.gst.slice(2,12)),I.phone&&'Ph: '+I.phone,I.email&&I.email].filter(Boolean);
@@ -617,6 +618,29 @@ function fitInv(){const sh=[...document.querySelectorAll('.piv:not(.pvc)')];if(!
     let z=1,nat=el.scrollHeight;const cu=el.dataset.cu==='1',fl=cu?.58:.72;while(nat>H&&z>fl){z=Math.round((z-.04)*100)/100;el.style.setProperty('--k',z);nat=el.scrollHeight}if(nat>H&&!cu){z=1;el.style.removeProperty('--k')}
     const mh=nat<=H?H-2:0;el.style.minHeight=mh?mh+'px':'';el.style.width='';if(el.dataset.fk)FIT[el.dataset.fk]={z,mh}}}
 window.addEventListener('beforeprint',()=>{try{prPrep()}catch(e){}try{fitInv()}catch(e){}});
+
+/* ---------- share as PDF ---------- */
+/* every print button gets a Share button beside it (a cheque is only printed on its leaf) */
+function shBtns(V){if(R==='cheque')return;V.querySelectorAll('[data-act=repPrint],[data-act=invPrint],[data-act=printNow]').forEach(b=>{const n=document.createElement('button');n.type='button';n.className=b.classList.contains('sm')?'sm':'';n.dataset.act='sharePdf';n.textContent='📤 Share PDF';n.title='Share as PDF on WhatsApp, email and more · ഷെയർ ചെയ്യുക';b.after(n)})}
+function shPage(){if(R==='print'){const o=prtO();if(o.paper==='80mm')return {w:80,h:0,m:[3,3,3,3]};const D=prDim(o),x=(D.pw-D.bw)/2,t=Math.min(o.paper==='A5'?7:10,(D.ph-D.bh)/2);return {w:D.pw,h:D.ph,m:[t,x,D.ph-t-D.bh,x]}}
+  const rep=REPP.has(R),l=rep&&$('#pr_ori')?.value==='l';return {w:l?297:210,h:l?210:297,m:rep?[12,11,14,11]:[10,10,10,10],foot:rep}}
+function shTitle(){const c=cur()?.name||'';if(R==='print'){const v=allVO().find(x=>x.id===P.pv);if(v){const G=cur().gt!=='none',t=v.t==='S'?(prtO().title||(G?'Tax invoice':'Invoice')):VT[v.t][0];return [t,v.no,v.inv?.name||(v.p&&v.t!=='J'?lname(v.p):'')].filter(Boolean).join(' ')}}
+  if(R==='payslip')return 'Pay slip '+ymL(P.prYm||today().slice(0,7))+' '+c;if(R==='pjreport')return 'Project report '+(P.pj?.name||c);
+  return ($('#prtt .prt')?.textContent||PGN[R]||'Report')+' '+c+' '+dfmt(today())}
+let SHF=null,shBusy=false;
+async function sharePdf(){if(shBusy)return;shBusy=true;try{toast('Making the PDF…');await new Promise(r=>setTimeout(r,30));try{prPrep()}catch(e){}try{fitInv()}catch(e){}
+    const title=shTitle(),name=title.replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,80)+'.pdf';
+    const {blob}=await makePdf($('#view'),{...shPage(),title,progress:(i,n)=>{if(n>5&&i%5===0)toast('Making the PDF… page '+i+' of '+n)}});
+    SHF={file:new File([blob],name,{type:'application/pdf'}),title};$('.toast')?.remove();
+    if(!FINEQ.matches&&shCan()&&await shSend())return;shBox()}
+  catch(e){console.error(e);toast('Could not make the PDF. Use Print / Save PDF instead.',1)}finally{shBusy=false}}
+const shCan=()=>{try{return !!navigator.canShare?.({files:[SHF.file]})}catch(e){return false}};
+/* true when the phone's share list opened (also if it was then closed) */
+async function shSend(){try{await navigator.share({files:[SHF.file],title:SHF.title});return true}catch(e){return e?.name==='AbortError'}}
+function shBox(){$('#shbox')?.remove();const d=document.createElement('dialog');d.id='shbox';d.className='hsnp';d.setAttribute('aria-label','Share PDF');const can=shCan(),kb=SHF.file.size/1024;
+  d.innerHTML='<h3 style="margin:0">PDF is ready <span class="ml">ഷെയർ ചെയ്യാം</span></h3><p class="note" style="overflow-wrap:anywhere">'+h(SHF.file.name)+' · '+(kb>1024?(kb/1024).toFixed(1)+' MB':Math.ceil(kb)+' KB')+'</p><div class="row">'+(can?'<button class="pri" data-act="shSend">📤 Share</button>':'')+'<button'+(can?'':' class="pri"')+' data-act="shSave">Save PDF</button><button data-act="shClose">Close</button></div>'+(can?'':'<p class="note">This browser can’t open a share list. Save the PDF, then attach it in WhatsApp or email.</p>');
+  d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();d.querySelector('.pri').focus()}
+function shSave(){const u=URL.createObjectURL(SHF.file),a=document.createElement('a');a.href=u;a.download=SHF.file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);$('#shbox')?.close();toast('Saved '+SHF.file.name+' to Downloads')}
 
 /* ---------- install ---------- */
 let INST=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -765,7 +789,7 @@ VIEWS.add=()=>{if(!F)F=newF('S');const f=F,t=f.t;let x='<h1>'+(f.id?'Edit ':'New
   if(t==='S')x+=shipBox(f,'f_','data-f');
   x+='<label for="f_nar">Narration</label><input id="f_nar" data-f="nar" value="'+h(f.nar)+'"><label class="chk"><input type="checkbox" id="f_opt" data-f="opt"'+(f.opt?' checked':'')+'> Optional entry (memo only, not posted to books)</label></div>';
   if(f.need)x+='<div class="card"><h3>New ledgers</h3><p class="note">These names aren’t in your ledgers yet. Pick a group for each and they’ll be created with this entry.</p>'+f.need.map((n,i)=>'<label for="n_g'+i+'">'+h(n.name)+'</label><select id="n_g'+i+'" data-need="'+i+'">'+grpOpts(n.g)+'</select><div class="row"><div><label for="n_op'+i+'">Opening balance ₹ (optional)</label><input id="n_op'+i+'" inputmode="decimal" placeholder="0"></div><div style="flex:0 0 90px"><label for="n_opt'+i+'">Dr / Cr</label><select id="n_opt'+i+'"><option'+(NAT[n.g]==='L'||n.g==='Sundry Creditors'?'':' selected')+'>Dr</option><option'+(NAT[n.g]==='L'||n.g==='Sundry Creditors'?' selected':'')+'>Cr</option></select></div></div>').join('')+'<button class="pri" data-act="createNeed" style="width:100%;margin-top:10px">Create and save</button></div>';
-  x+='<div class="sticky-save"><button class="pri" data-act="saveF">Save</button>'+(VT[f.t]?'<button data-act="savePrint">🖨 Save & print</button>':'')+(f.t==='Y'&&LID(byName(f.b)?.id)?.g==='Bank Accounts'?'<button data-act="chqPrint">🖨 Save & print cheque</button>':'')+(f.id?'':'<button data-act="saveNew">Save & new</button>')+(f.id?'<button class="danger" data-act="delF">'+(f.cfm?'Tap again to delete':'Delete')+'</button>':'')+'<button data-act="clearF">'+(f.id?'Cancel':'Clear')+'</button></div>';return x};
+  x+='<div class="sticky-save"><button class="pri" data-act="saveF">Save</button>'+(VT[f.t]?'<button data-act="savePrint">🖨 Save & print</button><button data-act="saveShare">📤 Save & share</button>':'')+(f.t==='Y'&&LID(byName(f.b)?.id)?.g==='Bank Accounts'?'<button data-act="chqPrint">🖨 Save & print cheque</button>':'')+(f.id?'':'<button data-act="saveNew">Save & new</button>')+(f.id?'<button class="danger" data-act="delF">'+(f.cfm?'Tap again to delete':'Delete')+'</button>':'')+'<button data-act="clearF">'+(f.id?'Cancel':'Clear')+'</button></div>';return x};
 function totHTML(){const f=F;if(f.t==='J'){const dr=f.lines.reduce((s,x)=>s+num(x.dr),0),cr=f.lines.reduce((s,x)=>s+num(x.cr),0),d=r2(dr-cr);return '<div><span>Debit</span><span>₹'+fm(dr)+'</span></div><div><span>Credit</span><span>₹'+fm(cr)+'</span></div><div class="g"><span>Difference</span><span class="'+(d?'neg':'pos')+'">'+(d?'₹'+fm(Math.abs(d)):'Balanced')+'</span></div>'}
   const g=gstCalc({items:f.items.map(i=>({tx:num(i.tx),r:i.r})),inter:f.inter,rnd:f.rnd});if(!gstOn())return (g.ro?'<div><span>Round off</span><span>'+fm(g.ro)+'</span></div>':'')+'<div class="g"><span>Total</span><span>₹'+fm(g.total)+'</span></div>';return '<div><span>Taxable value</span><span>₹'+fm(g.T)+'</span></div>'+(f.inter?'<div><span>IGST</span><span>₹'+fm(g.i)+'</span></div>':'<div><span>CGST</span><span>₹'+fm(g.c)+'</span></div><div><span>SGST</span><span>₹'+fm(g.s)+'</span></div>')+(g.ro?'<div><span>Round off</span><span>'+fm(g.ro)+'</span></div>':'')+'<div class="g"><span>Invoice total</span><span>₹'+fm(g.total)+'</span></div>'}
 function autoInter(){const p=byName(F.p),c=cur();if(!p)return;const ps=p.st||(p.gst||'').slice(0,2);if(ps)F.inter=ps!==(c.st||'32')}
@@ -796,6 +820,7 @@ function saveF(again){const f=F,t=f.t,need=[];const idOf=(name,g)=>{const L=byNa
   if(t==='R'&&num(f.tdr)>0){v.tdr=r2(num(f.tdr));sys('tdsr')}
   if(!v.no)v.no=nextNo(t);const fo=f.from&&(f.fromT==='SO'||f.fromT==='PO')?allVO().find(x=>x.id===f.from):null;saveVouchers(fo?[v,{...fo,st:'done'}]:[v]);toast(VT[t][0]+' saved');if(t!=='J'&&t!=='C')rememberB(f);
   if(again==='cheque'){F=null;P.pv=v.id;P.chqP=undefined;go('cheque');return}
+  if(again==='share'){F=null;P.pv=v.id;go('print');setTimeout(sharePdf,150);return}
   if(again==='print'||(!again&&(t==='S'||t==='N')&&prtO().after==='on')){F=null;P.pv=v.id;go('print');if(again!=='print'||prtO().after==='on')setTimeout(()=>window.print(),400);return}
   if(again){const keep={d:f.d,b:f.b,site:f.site};F=newF(t);F.d=keep.d;F.site=keep.site;if(keep.b)F.b=keep.b;renderView();$('#f_p')?.focus()}else{F=null;go('book')}}
 function rememberB(f){if(f.b)lsSet('acc-lastb-'+ST.cid,f.b)}
@@ -2110,7 +2135,7 @@ const ACT={
   upLocal(){upLocal()},
   invNew(){INV=null;go('inv')},invAdd(){INV.lines.push({n:'',hsn:'',unit:'Nos',q:'1',rate:'',disc:'',r:INV.lines.at(-1)?.r??18});renderView()},invDel(el){INV.lines.splice(+el.dataset.i,1);renderView()},
   invSave(){invSave()},invClear(){const ed=INV?.id;INV=null;if(ed)go('book');else renderView()},invPrint(){try{fitInv()}catch(e){}window.print()},repPrint(){prPrep();window.print()},
-  prEdit(el){const v=allVO().find(x=>x.id===el.dataset.id);if(v)editF(v)},prNew(el){F=newF(el.dataset.t);go('add')},savePrint(){saveF('print')},
+  prEdit(el){const v=allVO().find(x=>x.id===el.dataset.id);if(v)editF(v)},prNew(el){F=newF(el.dataset.t);go('add')},savePrint(){saveF('print')},saveShare(){saveF('share')},
   invEdit(el){const v=allVO().find(x=>x.id===el.dataset.id);if(v)editInv(v)},
   itEdit(el){P.edI={...cur().items[el.dataset.id],id:el.dataset.id};render();scrollTo(0,0)},itCancel(){P.edI=null;render()},
   itSave(){const n=$('#it_n').value.trim();if(!n)return toast('Enter the item name',1);const ex=itemBy(n);if(ex&&ex.id!==P.edI?.id)return toast('An item with this name already exists',1);const grp=stgPick('it_');if(grp===null)return;saveCo(ST.cid,{items:{[P.edI?.id||nid('i')]:{n,grp,hsn:$('#it_h').value.trim(),unit:$('#it_u').value,rate:r2(num($('#it_r').value)),mrp:r2(num($('#it_mrp')?.value))||'',gst:+$('#it_g').value,...($('#it_oq')?{oq:num($('#it_oq').value),or:r2(num($('#it_or').value)),svc:$('#it_sv').checked,rl:num($('#it_rl')?.value)||'',rq:num($('#it_rq')?.value)||'',pl:Object.fromEntries([...document.querySelectorAll('.itpl')].map(x=>[x.dataset.lv,num(x.value)||''])),bom:($('#it_bom')?.value||'').split('\n').map(x=>x.split('=')).filter(x=>x.length===2&&x[0].trim()&&num(x[1])).map(([a,b])=>({n:a.trim(),q:num(b)}))}:{})}}});toast('Saved');P.edI=null;render()},
@@ -2175,7 +2200,7 @@ const ACT={
   addRule(){const k=$('#r_k').value.trim(),l=byName($('#r_l').value);if(!k)return toast('Enter the words to look for',1);if(!l)return toast('Pick an existing ledger',1);saveCo(ST.cid,{rules:{[nid('r')]:{k,l:l.id}}});toast('Rule added');render()},
   delRule(el){saveCo(ST.cid,{rules:{[el.dataset.id]:null}});render()},
   impFill(){const n=$('#im_all').value.trim();if(!n)return;IMP.rows.forEach(r=>{if(!r.dup&&!r.l.trim()){r.l=n;r.man=true}});render()},
-  impRules(){impSuggest(false);render()},upiTog(el){lsSet('acc-upiled',el.checked?'on':'off');impSuggest(false);render()},gstr1Dl,tallyXml,tallyXl,tinGo:tinCreate,tinAdd(){if(TIN)TIN.opUp=!!$('#ti_op')?.checked;tinMerge()},tallySend(){tallySend(false)},tallyAll(){tallySend(true)},pjXl,printNow(){window.print()},
+  impRules(){impSuggest(false);render()},upiTog(el){lsSet('acc-upiled',el.checked?'on':'off');impSuggest(false);render()},gstr1Dl,tallyXml,tallyXl,tinGo:tinCreate,tinAdd(){if(TIN)TIN.opUp=!!$('#ti_op')?.checked;tinMerge()},tallySend(){tallySend(false)},tallyAll(){tallySend(true)},pjXl,printNow(){window.print()},sharePdf,shSave,async shSend(){if(await shSend())$('#shbox')?.close();else shSave()},shClose(){$('#shbox')?.close()},
   pjNew(){P.pj={...pjNew(),cid:ST.cid};go('project')},pjOpen(el){P.pj={...PRJ[el.dataset.id],id:el.dataset.id};go('project')},pjBack(){go('project')},pjView(){go('pjreport')},
   pjFill(){pjFill(P.pj);render()},
   pjSave(){const p=P.pj;if(!String(p.name||'').trim())return toast('Enter the project name',1);const id=p.id||nid('pj');p.id=id;const {id:_,...o}=p;o.cid=ST.cid;o.updated=Date.now();PRJ[id]=o;
