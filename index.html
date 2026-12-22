@@ -403,25 +403,26 @@ html.prrep .prft{display:block!important;margin-top:16px;font-size:8px;color:#8a
 
 .piv.pvc .pto{color:var(--pg);font-weight:400;font-size:calc(9px*var(--k,1))}.piv .pvs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;font-size:9.5px;color:#5b6674;text-align:center;break-inside:avoid}.piv .pvs span{display:block;border-top:1px solid #16202b;margin-bottom:4px}
 .lnar{font-size:12px;font-style:italic;color:#555;margin-top:2px;white-space:pre-wrap}.lnc{font-size:12px;font-style:italic;max-width:260px;white-space:pre-wrap}
-/* clean print look (v44): one font, fewer sizes, light table headers */
+/* clean print look (v44): one font, fewer sizes, light table headers. These rules also show on screen, so every colour has a dark-mode pair; print is always light. */
+@media print{:root{color-scheme:light!important}}
 html.prrep body,html.prrep #view,html.prrep #view *,.piv,.piv *,.tiv,.tiv *,.sheet,.sheet *{font-family:var(--pf,Arial,Helvetica,sans-serif)!important}
-html.prrep #view{color:#111}
+html.prrep #view{color:light-dark(#111,#eceef1)}
 html.prrep .lh{border-bottom:1.5px solid #222;color:#333;font-size:10px}
 html.prrep .lhn{font-size:18px;letter-spacing:0;color:#111}
 html.prrep .lhi{font-size:10px;color:#222;font-weight:400}
 html.prrep .prt{font-size:13px;letter-spacing:.06em;color:#111;border-bottom:1px solid #222}
 html.prrep .prp{font-size:10px;color:#333;letter-spacing:0}
-html.prrep #view h2,html.prrep #view h3{font-size:12px;text-transform:none;letter-spacing:0;color:#111;border-left:0;padding-left:0;margin:10px 0 5px}
+html.prrep #view h2,html.prrep #view h3{font-size:12px;text-transform:none;letter-spacing:0;color:light-dark(#111,#eceef1);border-left:0;padding-left:0;margin:10px 0 5px}
 html.prrep #view h2 .mut{font-size:11px!important;font-weight:400}
 html.prrep #view table{font-size:10.5px!important}
-html.prrep #view th{background:#eef0f3!important;color:#111!important;font-size:10px;font-weight:700;text-transform:none;letter-spacing:0;border-top:1px solid #444;border-bottom:1px solid #444;padding:5px 7px}
-html.prrep #view td{padding:4px 7px;border-bottom:1px solid #e3e3e3;color:#111}
-html.prrep #view tbody tr:nth-child(even) td{background:#fff}
-html.prrep #view tr.grp td{background:#f4f5f7!important;color:#111}
-html.prrep #view tr.tot td,html.prrep #view tfoot td{border-top:1px solid #222;border-bottom:3px double #222;color:#111}
-html.prrep #view .hero{border-left:2px solid #444;background:#f6f6f6!important}
-.lnar{font-size:10px;font-style:normal;color:#444}
-html.prrep #view .tft .ts td{font-size:10px;font-style:normal;color:#333}
+html.prrep #view th{background:light-dark(#eef0f3,#262d37)!important;color:light-dark(#111,#eceef1)!important;font-size:10px;font-weight:700;text-transform:none;letter-spacing:0;border-top:1px solid light-dark(#444,#5b6675);border-bottom:1px solid light-dark(#444,#5b6675);padding:5px 7px}
+html.prrep #view td{padding:4px 7px;border-bottom:1px solid light-dark(#e3e3e3,#2a3038);color:light-dark(#111,#eceef1)}
+html.prrep #view tbody tr:nth-child(even) td{background:light-dark(#fff,transparent)}
+html.prrep #view tr.grp td{background:light-dark(#f4f5f7,#222831)!important;color:light-dark(#111,#eceef1)}
+html.prrep #view tr.tot td,html.prrep #view tfoot td{border-top:1px solid light-dark(#222,#9aa4b2);border-bottom:3px double light-dark(#222,#9aa4b2);color:light-dark(#111,#eceef1)}
+@media print{html.prrep #view .hero{border-left:2px solid #444;background:#f6f6f6!important}}
+.lnar{font-size:10px;font-style:normal;color:light-dark(#444,#b4bcc8)}
+html.prrep #view .tft .ts td{font-size:10px;font-style:normal;color:light-dark(#333,#c5ccd6)}
 html.prrep #view .lnc{font-size:10px;font-style:normal}
 .piv.pvc{--pn:#222;color:#111;font-size:11px!important}
 .piv.pvc .pm span{font-size:9.5px;letter-spacing:0;text-transform:none;color:#444}.piv.pvc .pit tfoot td{color:#111}.piv.pvc .ph{border-bottom-width:1.5px}
@@ -472,7 +473,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='47';
+let toastT;const APPV='48';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
