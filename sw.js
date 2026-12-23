@@ -1,5 +1,5 @@
 /* Accounts app service worker: keeps the app and its libraries on the phone so it opens offline. */
-const VERSION = 'accounts-v51';
+const VERSION = 'accounts-v53';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './firebase-config.js', './lib/firebase-app-compat.js', './lib/firebase-auth-compat.js', './lib/firebase-firestore-compat.js', './pdfimport.js', './billread.js', './gst-rules.js', './hsn.js', './hsn-full.js', './it-rules.js', './pdfshare.js'];
 const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
 
