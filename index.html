@@ -360,12 +360,12 @@ html.prrep .prft{display:block!important;margin-top:16px;font-size:8px;color:#8a
 .tiv .kv span{display:inline-block;min-width:8.5em}
 .tiv .tvi{border:1px solid #000;border-top:0}.tiv .tvi th{border:1px solid #000;border-top:0;padding:3px 4px;font-weight:400;text-align:center;font-size:10.5px}
 .tiv .tvi td{border-left:1px solid #000;border-right:1px solid #000;padding:3px 4px}.tiv .tvi td.n,.tiv .tvi th.n{text-align:right;white-space:nowrap}.tiv td.c{text-align:center}.tiv td.r{text-align:right}
-.tiv .tvi tr.sub td.n{border-top:1px solid #000}.tiv .tvi tr.fill td{height:90px}.tiv .tvi tfoot td{border:1px solid #000;padding:3px 4px}.tiv .tvi .big{font-size:13px}
+.tiv .tvi tr.sub td.n{border-top:1px solid #000}.tiv .tvi tr.fill td{height:24px}.tiv .tvi tfoot td{border:1px solid #000;padding:3px 4px}.tiv .tvi .big{font-size:13px}
 .tiv .tvw{border:1px solid #000;border-top:0;padding:3px 5px}.tiv .sp{display:flex;justify-content:space-between}
 .tiv .tvt{border:1px solid #000;border-top:0}.tiv .tvt th,.tiv .tvt td{border:1px solid #000;padding:2px 4px;font-weight:400;font-size:10.5px}.tiv .tvt th{text-align:center}.tiv .tvt .n{text-align:right}.tiv .tvt tfoot td{font-weight:700}
 .tiv .tvf{border:1px solid #000;border-top:0}.tiv .tvf td{padding:4px 5px;width:55%}.tiv .tvf td.tvsg{width:45%;border-left:1px solid #000;text-align:right;display:table-cell;vertical-align:top}.tiv .sgsp{height:52px}
 .tiv .tvcg{text-align:center;font-size:10.5px;margin-top:4px}
-.tiv.a5{font-size:9.5px}.tiv.a5 .tvi tr.fill td{height:40px}
+.tiv.a5{font-size:9.5px}.tiv.a5 .tvi tr.fill td{height:16px}
 @media print{.tiv{break-inside:auto}.tiv .tvi tr{break-inside:avoid}}
 
 /* professional invoice */
@@ -393,14 +393,16 @@ html.prrep .prft{display:block!important;margin-top:16px;font-size:8px;color:#8a
 .piv .ptot td{padding:calc(4px*var(--k,1)) 8px}.piv .ptot td:first-child{color:var(--pg)}.piv .ptot tr+tr td{border-top:1px solid #eef1f4}
 .piv .ptot .pgt td{background:var(--pn)!important;color:#fff!important;font-size:calc(13px*var(--k,1));font-weight:700;padding:calc(7px*var(--k,1)) 8px}
 .piv .phs{margin-top:12px;font-size:calc(9px*var(--k,1))!important;break-inside:avoid}.piv .phs th{font-size:calc(8px*var(--k,1));font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--pg);border-bottom:1px solid var(--pn);padding:calc(4px*var(--k,1)) 6px;text-align:left}.piv .phs td{padding:calc(3px*var(--k,1)) 6px;border-bottom:1px solid #eef1f4}.piv .phs tfoot td{font-weight:700;border-top:1px solid var(--pl);border-bottom:0}
-.piv .pft{margin-top:auto!important;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;margin-top:16px;padding-top:10px;border-top:1px solid var(--pl);break-inside:avoid}
+.piv .pft{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;margin-top:16px;padding-top:10px;border-top:1px solid var(--pl);break-inside:avoid}
 .piv .pkv{font-size:calc(9.5px*var(--k,1))}.piv .pkv span{display:inline-block;width:52px;color:var(--pg)}
 .piv .psg{text-align:right;font-size:calc(10px*var(--k,1))}.piv .psgs{height:46px}.piv .psgl{display:inline-block;border-top:1px solid #16202b;padding-top:3px;min-width:140px;text-align:center;font-size:calc(9.5px*var(--k,1))}
 .piv .pft{margin-bottom:0}.piv .phs{margin-bottom:16px}.piv .pcg{text-align:center;font-size:calc(8px*var(--k,1));color:#8a95a3;margin-top:14px;letter-spacing:.04em}
 .piv.a5{font-size:calc(9px*var(--k,1))!important}.piv.a5 .pco{font-size:calc(15px*var(--k,1))}.piv.a5 .ptt{font-size:calc(14px*var(--k,1))}.piv.a5 .psum{grid-template-columns:1fr 200px}
 @media(max-width:600px){.piv .pinfo,.piv .psum,.piv .pft{grid-template-columns:1fr}.piv .ph{flex-direction:column}.piv .phr{text-align:left}}
-@media print{.piv .pit tfoot{display:table-row-group}.piv{-webkit-print-color-adjust:exact;print-color-adjust:exact}.piv .pinfo{grid-template-columns:1.25fr 1fr!important}.piv .psum{grid-template-columns:1fr 250px!important}.piv .pft{grid-template-columns:1fr 1.2fr 1fr!important}.piv .ph{flex-direction:row!important}.piv .phr{text-align:right!important}.piv .pit tr{break-inside:avoid}}
+@media print{.piv .pit tfoot{display:table-row-group}.piv{-webkit-print-color-adjust:exact;print-color-adjust:exact}.piv .pinfo{grid-template-columns:1.25fr 1fr!important}.piv .psum{grid-template-columns:1fr 250px!important}.piv .pft{grid-template-columns:1fr 1.2fr 1fr!important}.piv .pft.nob{grid-template-columns:1.8fr 1fr!important}.piv .ph{flex-direction:row!important}.piv .phr{text-align:right!important}.piv .pit tr{break-inside:avoid}}
 
+/* fitInv measures with the printed columns, also on a narrow phone screen */
+.piv.fit .pinfo{grid-template-columns:1.25fr 1fr!important}.piv.fit .psum{grid-template-columns:1fr 250px!important}.piv.fit .pft{grid-template-columns:1fr 1.2fr 1fr!important}.piv.fit .pft.nob{grid-template-columns:1.8fr 1fr!important}.piv.fit .ph{flex-direction:row!important}.piv.fit .phr{text-align:right!important}
 .piv.pvc .pto{color:var(--pg);font-weight:400;font-size:calc(9px*var(--k,1))}.piv .pvs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;font-size:9.5px;color:#5b6674;text-align:center;break-inside:avoid}.piv .pvs span{display:block;border-top:1px solid #16202b;margin-bottom:4px}
 .lnar{font-size:12px;font-style:italic;color:#555;margin-top:2px;white-space:pre-wrap}.lnc{font-size:12px;font-style:italic;max-width:260px;white-space:pre-wrap}
 /* clean print look (v44): one font, fewer sizes, light table headers. These rules also show on screen, so every colour has a dark-mode pair; print is always light. */
@@ -473,7 +475,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const live=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>({...v,id:k}));
 function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],v);else t[k]=v}return t}
-let toastT;const APPV='48';
+let toastT;const APPV='49';
 function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2400)}
 
 /* ---------- constants ---------- */
@@ -613,11 +615,11 @@ function prPrep(){const V=$('#view'),tt=$('#prtt');if(!V||!tt)return;const h1=V.
     if(/^from$/i.test(l))fr=v;else if(/^to$/i.test(l))to=v;else ps.push(l.toLowerCase()==='as on'?'As on '+v:l+': '+v)});
   if(fr||to)ps.unshift('Period: '+[fr,to].filter(Boolean).join(' to '));
   tt.innerHTML='<div class="prt">'+h(t)+'</div>'+(ps.length?'<div class="prp">'+h(ps.join('   ·   '))+'</div>':'')}
-const FIT={};const fitSt=k=>{const f=FIT[k];return f?' style="'+(f.z<1?'--k:'+f.z+';':'')+(f.mh?'min-height:'+f.mh+'px':'')+'"':''};
+const FIT={};const fitSt=k=>{const f=FIT[k];return f?' style="'+(f.z<1?'--k:'+f.z+';':'')+'"':''};
 function fitInv(){const sh=[...document.querySelectorAll('.piv:not(.pvc)')];if(!sh.length)return;
-  for(const el of sh){const a5=el.classList.contains('a5'),W=+el.dataset.w||(a5?506:658),H=+el.dataset.h||(a5?737:1043);el.style.removeProperty('--k');el.style.minHeight='';el.style.width=W+'px';
+  for(const el of sh){const a5=el.classList.contains('a5'),W=+el.dataset.w||(a5?506:658),H=+el.dataset.h||(a5?737:1043);el.classList.add('fit');el.style.removeProperty('--k');el.style.width=W+'px';
     let z=1,nat=el.scrollHeight;const cu=el.dataset.cu==='1',fl=cu?.58:.72;while(nat>H&&z>fl){z=Math.round((z-.04)*100)/100;el.style.setProperty('--k',z);nat=el.scrollHeight}if(nat>H&&!cu){z=1;el.style.removeProperty('--k')}
-    const mh=nat<=H?H-2:0;el.style.minHeight=mh?mh+'px':'';el.style.width='';if(el.dataset.fk)FIT[el.dataset.fk]={z,mh}}}
+    el.style.width='';el.classList.remove('fit');if(el.dataset.fk)FIT[el.dataset.fk]={z}}}
 window.addEventListener('beforeprint',()=>{try{prPrep()}catch(e){}try{fitInv()}catch(e){}});
 
 /* ---------- share as PDF ---------- */
@@ -1362,6 +1364,7 @@ VIEWS.print=()=>{const v=allVO().find(x=>x.id===P.pv);if(!canPrint(v))return '<p
     const hasM=k.lines.some(l=>num(l.mrp));const rates=[...new Set(k.lines.map(l=>+l.r))];const rl=rates.length===1?rates[0]:null;
     const mt=(l,v)=>v?'<div class="pm"><span>'+l+'</span><b>'+h(v)+'</b></div>':'';
     const sumR=[['Taxable value',g.T],...(G?(v.inter?[['IGST'+(rl!=null?' @ '+rl+'%':''),g.i]]:[['CGST'+(rl!=null?' @ '+rl/2+'%':''),g.c],['SGST'+(rl!=null?' @ '+rl/2+'%':''),g.s]]):[]),...(g.ro?[['Round off',g.ro]]:[])];
+    const ftL=(on('bank')&&(I.bank||I.acno||I.upi))||(on('terms')&&I.terms);
     const fk=v.id+'|'+o.paper+'|'+JSON.stringify(o);const one=cp=>'<div class="sheet piv'+(o.paper==='A5'?' a5':'')+'" data-fk="'+h(fk)+'" data-w="'+prDim(o).W+'" data-h="'+prDim(o).H+'" data-cu="'+(num(o.bh)?1:0)+'"'+fitSt(fk)+'>'+
     '<div class="ph"><div class="phl">'+(on('logo')&&I.logo?'<img src="'+h(I.logo)+'" alt="" class="plogo">':'')+'<div><div class="pco">'+h(c.name)+'</div><div class="pad">'+h([I.addr,[I.place,I.pin].filter(Boolean).join(' - ')].filter(Boolean).join(', '))+'</div><div class="pad">'+[c.gst&&'GSTIN <b>'+h(c.gst)+'</b>',pan&&'PAN <b>'+h(pan)+'</b>',c.st&&'State <b>'+h(stName(c.st))+' ('+h(c.st)+')</b>'].filter(Boolean).join('<i>|</i>')+'</div>'+(I.phone||I.email?'<div class="pad">'+[I.phone&&'Ph '+h(I.phone),I.email&&h(I.email)].filter(Boolean).join('<i>|</i>')+'</div>':'')+'</div></div>'+
       '<div class="phr"><div class="ptt">'+h((o.title||(v.t==='N'?'Credit Note':G?'Tax Invoice':'Invoice')).toUpperCase())+'</div><div class="pcp">'+h(cp)+'</div></div></div>'+
@@ -1376,8 +1379,8 @@ VIEWS.print=()=>{const v=allVO().find(x=>x.id===P.pv);if(!canPrint(v))return '<p
     (G&&on('hsn')&&k.hsn.length?'<table class="phs"><thead><tr><th>HSN/SAC</th><th class="n">Taxable value</th>'+(v.inter?'<th class="n">IGST rate</th><th class="n">IGST</th>':'<th class="n">CGST rate</th><th class="n">CGST</th><th class="n">SGST rate</th><th class="n">SGST</th>')+'<th class="n">Total tax</th></tr></thead><tbody>'+
       k.hsn.map(x=>'<tr><td>'+h(x.hsn||'—')+'</td><td class="n">'+fm(x.tx)+'</td>'+(v.inter?'<td class="n">'+x.r+'%</td><td class="n">'+fm(x.i)+'</td>':'<td class="n">'+(x.r/2)+'%</td><td class="n">'+fm(x.c)+'</td><td class="n">'+(x.r/2)+'%</td><td class="n">'+fm(x.s)+'</td>')+'<td class="n">'+fm(x.c+x.s+x.i)+'</td></tr>').join('')+
       '</tbody><tfoot><tr><td>Total</td><td class="n">'+fm(g.T)+'</td>'+(v.inter?'<td></td><td class="n">'+fm(g.i)+'</td>':'<td></td><td class="n">'+fm(g.c)+'</td><td></td><td class="n">'+fm(g.s)+'</td>')+'<td class="n">'+fm(tax)+'</td></tr></tfoot></table>':'')+
-    '<div class="pft"><div>'+(on('bank')&&(I.bank||I.acno||I.upi)?'<div class="plb">Bank details</div>'+(I.bank?'<div class="pkv"><span>Bank</span>'+h(I.bank)+'</div>':'')+(I.acno?'<div class="pkv"><span>A/c no.</span>'+h(I.acno)+'</div>':'')+(I.ifsc?'<div class="pkv"><span>IFSC</span>'+h(I.ifsc)+'</div>':'')+(I.upi?'<div class="pkv"><span>UPI</span>'+h(I.upi)+'</div>':''):'')+
-      (on('terms')&&I.terms?'<div class="plb" style="margin-top:6px">Terms</div><div class="pwt" style="white-space:pre-line">'+h(I.terms)+'</div>':'')+'</div>'+
+    '<div class="pft'+(ftL?'':' nob')+'">'+(ftL?'<div>':'')+(on('bank')&&(I.bank||I.acno||I.upi)?'<div class="plb">Bank details</div>'+(I.bank?'<div class="pkv"><span>Bank</span>'+h(I.bank)+'</div>':'')+(I.acno?'<div class="pkv"><span>A/c no.</span>'+h(I.acno)+'</div>':'')+(I.ifsc?'<div class="pkv"><span>IFSC</span>'+h(I.ifsc)+'</div>':'')+(I.upi?'<div class="pkv"><span>UPI</span>'+h(I.upi)+'</div>':''):'')+
+      (on('terms')&&I.terms?'<div class="plb" style="margin-top:6px">Terms</div><div class="pwt" style="white-space:pre-line">'+h(I.terms)+'</div>':'')+(ftL?'</div>':'')+
       '<div><div class="plb">Declaration</div><div class="pwt" style="white-space:pre-line">'+h(o.decl||'We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.')+'</div></div>'+
       '<div class="psg">'+(on('sign')?'<div>For <b>'+h(c.name)+'</b></div><div class="psgs"></div><div class="psgl">Authorised Signatory</div>':'')+'</div></div>'+
     '<div class="pcg">This is a computer generated invoice · E. &amp; O.E.</div></div>';
